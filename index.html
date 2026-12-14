@@ -210,22 +210,16 @@
                     <p id="profile-id" class="text-xs text-indigo-300 font-mono mt-2 bg-indigo-500/20 inline-block px-3 py-1 rounded-full border border-indigo-500/30 relative z-10">ID: ...</p>
                 </div>
 
-                <!-- DEVELOPER API KEY CARD -->
-                <div class="glass-panel p-5 mb-4 shadow-lg border border-indigo-500/30">
-                    <div class="flex items-center justify-between mb-3">
-                        <h3 class="text-xs font-bold text-indigo-400 uppercase tracking-wider"><i class="fa-solid fa-code mr-2"></i> Developer API Key</h3>
-                        <button id="btn-regen-api" onclick="regenerateApiKey()" class="text-[11px] font-bold text-amber-400 hover:text-amber-300 bg-amber-500/10 px-2.5 py-1 rounded-lg border border-amber-500/30 transition"><i class="fa-solid fa-rotate mr-1"></i> New Key</button>
-                    </div>
-                    <p class="text-[11px] text-slate-400 mb-3">Use this key on your website or bot to shorten links automatically and earn from clicks.</p>
-                    <div class="bg-slate-900 rounded-xl p-2 flex items-center justify-between border border-slate-700 mb-3">
-                        <span id="dev-api-key" class="text-xs font-mono text-emerald-400 truncate px-2 w-[78%]">Generating...</span>
-                        <button onclick="copyText(document.getElementById('dev-api-key').innerText)" class="bg-slate-800 px-3 py-2 rounded-lg text-xs font-bold text-white hover:bg-slate-700"><i class="fa-solid fa-copy"></i></button>
-                    </div>
-                    <div class="text-[10px] font-bold text-slate-400 uppercase mb-1">API Endpoint Format</div>
-                    <div class="bg-slate-900/90 rounded-lg p-2.5 border border-slate-800 flex items-center justify-between">
-                        <code id="dev-api-endpoint" class="text-[10px] font-mono text-indigo-300 break-all pr-2">Loading...</code>
-                        <button onclick="copyText(document.getElementById('dev-api-endpoint').innerText)" class="bg-slate-800 p-2 rounded text-indigo-400 hover:text-white shrink-0"><i class="fa-solid fa-copy"></i></button>
-                    </div>
+                <!-- DEVELOPER TOOLS BUTTON -->
+                <div class="glass-panel p-2 mb-4 shadow-lg">
+                    <h3 class="text-xs font-bold text-slate-400 px-4 pt-4 pb-2 uppercase tracking-wider">Developer Tools</h3>
+                    <button onclick="switchPage('page-api')" class="w-full flex items-center justify-between p-4 hover:bg-slate-800/50 rounded-xl transition text-left">
+                        <div class="flex items-center">
+                            <i class="fa-solid fa-code w-8 text-indigo-400 text-lg text-center"></i>
+                            <span class="font-medium text-sm text-slate-200 ml-2">Developers API</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-xs text-slate-600"></i>
+                    </button>
                 </div>
 
                 <div class="glass-panel p-2 mb-4 shadow-lg">
@@ -257,6 +251,47 @@
                 </div>
 
                 <div class="text-center text-[10px] text-slate-500 mt-8 mb-2">Developed & Maintained by <span class="font-bold text-indigo-400">WebApp Sikho</span></div>
+            </div>
+
+            <!-- PAGE: DEVELOPERS API -->
+            <div id="page-api" class="page-content hidden mx-4 mb-6 fade-in">
+                <div class="flex items-center justify-between mb-5">
+                    <h2 class="text-xl font-bold text-white flex items-center">
+                        <i class="fa-solid fa-code text-indigo-400 mr-2.5"></i> Developers API
+                    </h2>
+                    <button onclick="switchPage('page-profile')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold px-3.5 py-2 rounded-xl border border-slate-700 transition flex items-center space-x-1.5 active:scale-95">
+                        <i class="fa-solid fa-arrow-left text-[11px]"></i><span>Back</span>
+                    </button>
+                </div>
+
+                <!-- API TOKEN CARD -->
+                <div class="glass-panel p-5 mb-5">
+                    <div class="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-3">YOUR API TOKEN:</div>
+                    <div class="bg-slate-900/90 rounded-2xl p-2 pl-4 flex items-center justify-between border border-slate-700/80">
+                        <span id="dev-api-key" class="text-sm font-mono text-emerald-400 truncate pr-3">Generating...</span>
+                        <button onclick="copyText(document.getElementById('dev-api-key').innerText)" class="primary-gradient text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-lg active:scale-95 transition-transform shrink-0">Copy</button>
+                    </div>
+                </div>
+
+                <!-- HOW TO USE CARD -->
+                <div class="glass-panel p-5 mb-6">
+                    <div class="flex items-center space-x-2.5 pb-3.5 mb-4 border-b border-slate-700/70">
+                        <i class="fa-solid fa-book text-indigo-400 text-base"></i>
+                        <h3 class="font-bold text-white text-sm">How to Use Developers API Tool</h3>
+                    </div>
+
+                    <p class="text-xs text-slate-300 leading-relaxed mb-5">
+                        Send a GET request with your API token and destination URL:
+                    </p>
+
+                    <div class="text-xs font-bold text-indigo-400 mb-2.5">JSON Request URL:</div>
+                    <div class="bg-slate-900/90 rounded-2xl p-4 border border-slate-700/80 flex items-start justify-between gap-3">
+                        <code id="dev-api-endpoint" class="text-xs font-mono text-emerald-400 break-all leading-relaxed">Loading...</code>
+                        <button onclick="copyText(document.getElementById('dev-api-endpoint').innerText)" class="bg-slate-800 hover:bg-slate-700 text-indigo-400 w-9 h-9 rounded-lg flex items-center justify-center shrink-0 transition-colors">
+                            <i class="fa-solid fa-copy text-sm"></i>
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -316,16 +351,16 @@
         }
 
         function generateRandomApiKey() {
-            const bytes = new Uint8Array(16);
+            const bytes = new Uint8Array(20);
             window.crypto.getRandomValues(bytes);
-            return 'tz_' + Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+            return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
         }
 
         function renderApiKeyUI(apiKey) {
             const keyEl = document.getElementById('dev-api-key');
             const endpointEl = document.getElementById('dev-api-endpoint');
             if(keyEl) keyEl.innerText = apiKey || 'Unavailable';
-            if(endpointEl) endpointEl.innerText = `${VERCEL_API_URL}/shorten?api=${apiKey || 'YOUR_KEY'}&url=https://example.com`;
+            if(endpointEl) endpointEl.innerText = `${VERCEL_API_URL}?api=${apiKey || 'YOUR_API_TOKEN'}&url=yourdestinationlink.com&alias=CustomAlias`;
         }
 
         async function loadOrCreateApiKey() {
@@ -344,33 +379,17 @@
             } catch(e) {}
         }
 
-        window.regenerateApiKey = async function() {
-            if(!currentUserData?.telegram_id) return;
-            if(!confirm("Generate a new API key? Your old key will stop working.")) return;
-            const btn = document.getElementById('btn-regen-api');
-            btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Saving...';
-            const newKey = generateRandomApiKey();
-            try {
-                const { error } = await dbClient.from('users').update({ api_key: newKey }).eq('telegram_id', currentUserData.telegram_id);
-                if(error) throw error;
-                currentUserData.api_key = newKey;
-                renderApiKeyUI(newKey);
-                safeAlert("New Developer API Key generated!");
-            } catch(e) { safeAlert("Error generating API key."); }
-            btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-rotate mr-1"></i> New Key';
-        }
-
         function switchPage(pageId) {
             document.querySelectorAll('.page-content').forEach(el => el.classList.add('hidden'));
-            document.getElementById(pageId).classList.remove('hidden');
+            document.getElementById(pageId)?.classList.remove('hidden');
             document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-            document.querySelector(`.nav-btn[data-target="${pageId}"]`).classList.add('active');
+            document.querySelector(`.nav-btn[data-target="${pageId}"]`)?.classList.add('active');
             
             if(pageId === 'page-links') loadLinks();
             if(pageId === 'page-home') generateDateReport();
             if(pageId === 'page-refer') fetchReferralDetails();
             if(pageId === 'page-wallet') loadWithdrawalHistory();
-            if(pageId === 'page-profile') loadOrCreateApiKey();
+            if(pageId === 'page-profile' || pageId === 'page-api') loadOrCreateApiKey();
         }
 
         async function initApp() {
