@@ -17,11 +17,9 @@ export default async function handler(req, res) {
     let sent = 0;
     let failed = 0;
 
-    // --- SMART BUTTON LOGIC ---
     let buttonConfig = {};
-    const finalUrl = mini_app_url || "https://teleziplink-nit5pskzh-ffid7314-2411s-projects.vercel.app/";
+    const finalUrl = mini_app_url || "https://t.me/Teleziplink_bot/httpsteleziplinkninevercel";
     
-    // Agar t.me link hai toh normal 'url' button banayega, warna 'web_app' button banayega
     if (finalUrl.includes('t.me')) {
         buttonConfig = { url: finalUrl };
     } else {
@@ -34,7 +32,6 @@ export default async function handler(req, res) {
             ...buttonConfig 
         }]]
     } : undefined;
-    // -------------------------
 
     const endpoint = image_url ? 'sendPhoto' : 'sendMessage';
 
@@ -67,7 +64,6 @@ export default async function handler(req, res) {
                 console.error(`Error for ${chat_id}:`, data.description);
             }
 
-            // Rate limit bachane ke liye delay
             await new Promise(resolve => setTimeout(resolve, 35));
 
         } catch (error) {
