@@ -23,7 +23,6 @@ export default async function handler(req, res) {
         const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
         const clickerId = Number(clicker_tg_id) || 0;
 
-        // 1. Fetch the short link
         const { data: link, error: linkErr } = await supabase
             .from('links')
             .select('id, user_id, clicks, earnings')
@@ -34,7 +33,6 @@ export default async function handler(req, res) {
             return res.status(404).json({ error: 'Link not found.' });
         }
 
-        // 2. Fetch the link owner
         const { data: owner, error: ownerErr } = await supabase
             .from('users')
             .select('id, telegram_id, balance, today_earnings, total_clicks, is_blocked')
@@ -49,7 +47,6 @@ export default async function handler(req, res) {
             return res.status(200).json({ skipped: true, reason: 'owner_blocked' });
         }
 
-        // 3. Server-side anti-cheat: block self-clicks & duplicate views
         if (clickerId && Number(owner.telegram_id) === clickerId) {
             return res.status(200).json({ skipped: true, reason: 'self_click' });
         }
@@ -67,7 +64,6 @@ export default async function handler(req, res) {
             }
         }
 
-        // 4. Load CPM & referral % from settings
         const { data: settings } = await supabase
             .from('settings')
             .select('cpm, refer_percent')
@@ -78,12 +74,10 @@ export default async function handler(req, res) {
         const referPercent = parseFloat(settings?.refer_percent ?? 10) || 0;
         const earning = cpm / 1000;
 
-        // 5. Log click
         await supabase.from('click_logs').insert([
             { link_id: link.id, clicker_tg_id: clickerId }
         ]);
 
-        // 6. Update link stats
         await supabase
             .from('links')
             .update({
@@ -92,7 +86,6 @@ export default async function handler(req, res) {
             })
             .eq('id', link.id);
 
-        // 7. Credit link owner
         await supabase
             .from('users')
             .update({
@@ -102,7 +95,6 @@ export default async function handler(req, res) {
             })
             .eq('id', owner.id);
 
-        // 8. Credit referrer commission (if referred)
         if (referPercent > 0 && owner.telegram_id) {
             const { data: referral } = await supabase
                 .from('referrals')
