@@ -28,15 +28,24 @@ export default async function handler(req, res) {
             : {};
 
         const apiKey = (req.query?.api || req.query?.api_key || body.api || body.api_key || '').trim();
-        const longUrl = (req.query?.url || body.url || '').trim();
+        let longUrl = (req.query?.url || body.url || '').trim();
+        const customAlias = (req.query?.alias || body.alias || '').trim();
         const format = (req.query?.format || body.format || 'json').toLowerCase();
 
         if (!apiKey) {
             return res.status(401).json({ status: 'error', message: 'API key is required.' });
         }
 
-        if (!longUrl || !/^https?:\/\/.+/i.test(longUrl)) {
-            return res.status(400).json({ status: 'error', message: 'Valid http/https URL is required.' });
+        if (!longUrl) {
+            return res.status(400).json({ status: 'error', message: 'Destination URL is required.' });
+        }
+
+        if (!/^https?:\/\//i.test(longUrl)) {
+            if (/^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/.test(longUrl)) {
+                longUrl = `https://${longUrl}`;
+            } else {
+                return res.status(400).json({ status: 'error', message: 'Valid destination URL is required.' });
+            }
         }
 
         const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -55,7 +64,29 @@ export default async function handler(req, res) {
             return res.status(403).json({ status: 'error', message: 'Account is blocked.' });
         }
 
-        const shortId = crypto.randomBytes(4).toString('hex').slice(0, 6);
+        let shortId;
+        if (customAlias) {
+            if (!/^[a-zA-Z0-9_-]{3,32}$/.test(customAlias)) {
+                return res.status(400).json({
+                    status: 'error',
+                    message: 'Alias must be 3-32 characters (letters, numbers, - or _).'
+                });
+            }
+
+            const { data: existingAlias } = await supabase
+                .from('links')
+                .select('id')
+                .eq('short_id', customAlias)
+                .limit(1);
+
+            if (existingAlias && existingAlias.length > 0) {
+                return res.status(409).json({ status: 'error', message: 'Custom alias is already taken.' });
+            }
+
+            shortId = customAlias;
+        } else {
+            shortId = crypto.randomBytes(4).toString('hex').slice(0, 6);
+        }
 
         const { error: insertErr } = await supabase
             .from('links')
