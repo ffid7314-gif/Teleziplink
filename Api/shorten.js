@@ -2,7 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 import crypto from 'crypto';
 
 const SUPABASE_URL = process.env.SUPABASE_URL || 'https://njajimfxgeeqottqtfps.supabase.co';
-const SUPABASE_KEY = process.env.SUPABASE_KEY;
+const SUPABASE_KEY = process.env.SUPABASE_KEY || 'sb_publishable_aGZqNobBml9W8fp6EJF-2w_ccn2kuCD';
 const MINI_APP_BASE = 'https://t.me/Teleziplink_bot/httpsteleziplinkninevercel';
 
 export default async function handler(req, res) {
@@ -16,10 +16,6 @@ export default async function handler(req, res) {
 
     if (req.method !== 'GET' && req.method !== 'POST') {
         return res.status(405).json({ status: 'error', message: 'Method not allowed' });
-    }
-
-    if (!SUPABASE_KEY) {
-        return res.status(500).json({ status: 'error', message: 'SUPABASE_KEY is missing on server.' });
     }
 
     try {
@@ -106,6 +102,8 @@ export default async function handler(req, res) {
         return res.status(200).json({
             status: 'success',
             shortenedUrl,
+            short_url: shortenedUrl,
+            shorturl: shortenedUrl,
             short_id: shortId
         });
     } catch (error) {
