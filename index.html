@@ -210,6 +210,24 @@
                     <p id="profile-id" class="text-xs text-indigo-300 font-mono mt-2 bg-indigo-500/20 inline-block px-3 py-1 rounded-full border border-indigo-500/30 relative z-10">ID: ...</p>
                 </div>
 
+                <!-- DEVELOPER API KEY CARD -->
+                <div class="glass-panel p-5 mb-4 shadow-lg border border-indigo-500/30">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xs font-bold text-indigo-400 uppercase tracking-wider"><i class="fa-solid fa-code mr-2"></i> Developer API Key</h3>
+                        <button id="btn-regen-api" onclick="regenerateApiKey()" class="text-[11px] font-bold text-amber-400 hover:text-amber-300 bg-amber-500/10 px-2.5 py-1 rounded-lg border border-amber-500/30 transition"><i class="fa-solid fa-rotate mr-1"></i> New Key</button>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mb-3">Use this key on your website or bot to shorten links automatically and earn from clicks.</p>
+                    <div class="bg-slate-900 rounded-xl p-2 flex items-center justify-between border border-slate-700 mb-3">
+                        <span id="dev-api-key" class="text-xs font-mono text-emerald-400 truncate px-2 w-[78%]">Generating...</span>
+                        <button onclick="copyText(document.getElementById('dev-api-key').innerText)" class="bg-slate-800 px-3 py-2 rounded-lg text-xs font-bold text-white hover:bg-slate-700"><i class="fa-solid fa-copy"></i></button>
+                    </div>
+                    <div class="text-[10px] font-bold text-slate-400 uppercase mb-1">API Endpoint Format</div>
+                    <div class="bg-slate-900/90 rounded-lg p-2.5 border border-slate-800 flex items-center justify-between">
+                        <code id="dev-api-endpoint" class="text-[10px] font-mono text-indigo-300 break-all pr-2">Loading...</code>
+                        <button onclick="copyText(document.getElementById('dev-api-endpoint').innerText)" class="bg-slate-800 p-2 rounded text-indigo-400 hover:text-white shrink-0"><i class="fa-solid fa-copy"></i></button>
+                    </div>
+                </div>
+
                 <div class="glass-panel p-2 mb-4 shadow-lg">
                     <h3 class="text-xs font-bold text-slate-400 px-4 pt-4 pb-2 uppercase tracking-wider">Social Links</h3>
                     
@@ -297,6 +315,51 @@
             try { document.execCommand('copy'); safeAlert("Copied to clipboard!"); } catch (e) {} document.body.removeChild(el);
         }
 
+        function generateRandomApiKey() {
+            const bytes = new Uint8Array(16);
+            window.crypto.getRandomValues(bytes);
+            return 'tz_' + Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        function renderApiKeyUI(apiKey) {
+            const keyEl = document.getElementById('dev-api-key');
+            const endpointEl = document.getElementById('dev-api-endpoint');
+            if(keyEl) keyEl.innerText = apiKey || 'Unavailable';
+            if(endpointEl) endpointEl.innerText = `${VERCEL_API_URL}/shorten?api=${apiKey || 'YOUR_KEY'}&url=https://example.com`;
+        }
+
+        async function loadOrCreateApiKey() {
+            if(!currentUserData?.telegram_id) return;
+            if(currentUserData.api_key) {
+                renderApiKeyUI(currentUserData.api_key);
+                return;
+            }
+            const newKey = generateRandomApiKey();
+            try {
+                const { error } = await dbClient.from('users').update({ api_key: newKey }).eq('telegram_id', currentUserData.telegram_id);
+                if(!error) {
+                    currentUserData.api_key = newKey;
+                    renderApiKeyUI(newKey);
+                }
+            } catch(e) {}
+        }
+
+        window.regenerateApiKey = async function() {
+            if(!currentUserData?.telegram_id) return;
+            if(!confirm("Generate a new API key? Your old key will stop working.")) return;
+            const btn = document.getElementById('btn-regen-api');
+            btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Saving...';
+            const newKey = generateRandomApiKey();
+            try {
+                const { error } = await dbClient.from('users').update({ api_key: newKey }).eq('telegram_id', currentUserData.telegram_id);
+                if(error) throw error;
+                currentUserData.api_key = newKey;
+                renderApiKeyUI(newKey);
+                safeAlert("New Developer API Key generated!");
+            } catch(e) { safeAlert("Error generating API key."); }
+            btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-rotate mr-1"></i> New Key';
+        }
+
         function switchPage(pageId) {
             document.querySelectorAll('.page-content').forEach(el => el.classList.add('hidden'));
             document.getElementById(pageId).classList.remove('hidden');
@@ -307,6 +370,7 @@
             if(pageId === 'page-home') generateDateReport();
             if(pageId === 'page-refer') fetchReferralDetails();
             if(pageId === 'page-wallet') loadWithdrawalHistory();
+            if(pageId === 'page-profile') loadOrCreateApiKey();
         }
 
         async function initApp() {
@@ -327,8 +391,15 @@
                     const { data: existUser } = await dbClient.from('users').select('*').eq('telegram_id', user.id).single();
                     if (existUser && existUser.is_blocked) return document.getElementById('loading-title').innerText = "Account Blocked";
 
+                    let activeUser = existUser;
                     if (!existUser) {
-                        await dbClient.from('users').insert([{ telegram_id: user.id, first_name: user.first_name, username: user.username }]);
+                        const initialApiKey = generateRandomApiKey();
+                        const { data: createdUser } = await dbClient.from('users')
+                            .insert([{ telegram_id: user.id, first_name: user.first_name, username: user.username, api_key: initialApiKey }])
+                            .select()
+                            .single();
+                        activeUser = createdUser || { telegram_id: user.id, balance: 0, today_earnings: 0, total_clicks: 0, id: null, api_key: initialApiKey };
+
                         if (startParam && startParam.startsWith('ref_')) {
                             const referrerId = parseInt(startParam.replace('ref_', ''), 10);
                             if (referrerId && referrerId !== user.id) {
@@ -342,7 +413,7 @@
                             }
                         }
                     }
-                    currentUserData = existUser || { telegram_id: user.id, balance: 0, today_earnings: 0, total_clicks: 0, id: null };
+                    currentUserData = activeUser || { telegram_id: user.id, balance: 0, today_earnings: 0, total_clicks: 0, id: null };
                 } else if (!startParam) { return document.getElementById('loading-text').innerText = "Open inside Telegram App."; }
 
                 if (startParam && startParam.startsWith('link_')) {
@@ -399,7 +470,8 @@
             document.getElementById('refer-commission').innerText = `${adminSettings.refer_percent || 10}%`;
             document.getElementById('min-withdraw-display').innerText = `$${parseFloat(adminSettings.min_withdraw || 5).toFixed(2)}`;
 
-            // Profile Links
+            // Profile Links & API Key
+            loadOrCreateApiKey();
             if(adminSettings.tg_channel_url) { document.getElementById('link-tg').href = adminSettings.tg_channel_url; document.getElementById('link-tg').classList.remove('hidden'); document.getElementById('link-tg').classList.add('flex'); }
             if(adminSettings.yt_channel_url) { document.getElementById('link-yt').href = adminSettings.yt_channel_url; document.getElementById('link-yt').classList.remove('hidden'); document.getElementById('link-yt').classList.add('flex'); if(adminSettings.tg_channel_url) document.getElementById('div-line-yt').classList.remove('hidden'); }
             if(adminSettings.privacy_url) { document.getElementById('link-privacy').href = adminSettings.privacy_url; document.getElementById('link-privacy').classList.remove('hidden'); document.getElementById('link-privacy').classList.add('flex'); }
