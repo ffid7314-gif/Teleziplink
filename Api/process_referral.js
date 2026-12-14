@@ -14,7 +14,7 @@ export default async function handler(req, res) {
                 text: messageText,
                 parse_mode: 'HTML',
                 reply_markup: {
-                    inline_keyboard: [[{ text: "👥 View Referrals", url: "https://t.me/Teleziplink_bot" }]]
+                    inline_keyboard: [[{ text: "👥 View Referrals", url: "https://t.me/Teleziplink_bot/httpsteleziplinkninevercel" }]]
                 }
             })
         });
