@@ -174,7 +174,6 @@
                     <div class="mb-4">
                         <label class="block text-xs font-bold text-slate-400 mb-2">Select Payment Method</label>
                         <select id="withdraw-method" class="w-full bg-slate-900 border border-slate-700 text-white rounded-lg p-3 text-sm focus:outline-none focus:border-indigo-500">
-                            <!-- Populated dynamically -->
                             <option value="">Loading methods...</option>
                         </select>
                     </div>
@@ -210,7 +209,6 @@
                     <p id="profile-id" class="text-xs text-indigo-300 font-mono mt-2 bg-indigo-500/20 inline-block px-3 py-1 rounded-full border border-indigo-500/30 relative z-10">ID: ...</p>
                 </div>
 
-                <!-- DEVELOPER TOOLS BUTTON -->
                 <div class="glass-panel p-2 mb-4 shadow-lg">
                     <h3 class="text-xs font-bold text-slate-400 px-4 pt-4 pb-2 uppercase tracking-wider">Developer Tools</h3>
                     <button onclick="switchPage('page-api')" class="w-full flex items-center justify-between p-4 hover:bg-slate-800/50 rounded-xl transition text-left">
@@ -218,7 +216,7 @@
                             <i class="fa-solid fa-code w-8 text-indigo-400 text-lg text-center"></i>
                             <span class="font-medium text-sm text-slate-200 ml-2">Developers API</span>
                         </div>
-                        <i class="fa-solid fa-chevron-right text-xs text-slate-600"></i>
+                        <i class="fa-solid fa-chevron-right text-xs text-slate-500"></i>
                     </button>
                 </div>
 
@@ -255,40 +253,35 @@
 
             <!-- PAGE: DEVELOPERS API -->
             <div id="page-api" class="page-content hidden mx-4 mb-6 fade-in">
-                <div class="flex items-center justify-between mb-5">
+                <div class="flex justify-between items-center mb-5">
                     <h2 class="text-xl font-bold text-white flex items-center">
                         <i class="fa-solid fa-code text-indigo-400 mr-2.5"></i> Developers API
                     </h2>
-                    <button onclick="switchPage('page-profile')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold px-3.5 py-2 rounded-xl border border-slate-700 transition flex items-center space-x-1.5 active:scale-95">
-                        <i class="fa-solid fa-arrow-left text-[11px]"></i><span>Back</span>
+                    <button onclick="switchPage('page-profile')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold px-3.5 py-2 rounded-lg transition flex items-center">
+                        <i class="fa-solid fa-arrow-left mr-1.5"></i> Back
                     </button>
                 </div>
 
-                <!-- API TOKEN CARD -->
+                <!-- API Token Card -->
                 <div class="glass-panel p-5 mb-5">
                     <div class="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-3">YOUR API TOKEN:</div>
-                    <div class="bg-slate-900/90 rounded-2xl p-2 pl-4 flex items-center justify-between border border-slate-700/80">
-                        <span id="dev-api-key" class="text-sm font-mono text-emerald-400 truncate pr-3">Generating...</span>
-                        <button onclick="copyText(document.getElementById('dev-api-key').innerText)" class="primary-gradient text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-lg active:scale-95 transition-transform shrink-0">Copy</button>
+                    <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-2 flex items-center justify-between">
+                        <span id="api-token-display" class="text-xs font-mono text-emerald-400 truncate px-2.5 w-[72%]">Generating...</span>
+                        <button id="btn-copy-api-token" class="primary-gradient text-white px-4 py-2 rounded-lg text-xs font-bold shadow-lg active:scale-95 transition-transform">Copy</button>
                     </div>
                 </div>
 
-                <!-- HOW TO USE CARD -->
-                <div class="glass-panel p-5 mb-6">
-                    <div class="flex items-center space-x-2.5 pb-3.5 mb-4 border-b border-slate-700/70">
-                        <i class="fa-solid fa-book text-indigo-400 text-base"></i>
-                        <h3 class="font-bold text-white text-sm">How to Use Developers API Tool</h3>
-                    </div>
-
-                    <p class="text-xs text-slate-300 leading-relaxed mb-5">
-                        Send a GET request with your API token and destination URL:
-                    </p>
-
-                    <div class="text-xs font-bold text-indigo-400 mb-2.5">JSON Request URL:</div>
-                    <div class="bg-slate-900/90 rounded-2xl p-4 border border-slate-700/80 flex items-start justify-between gap-3">
-                        <code id="dev-api-endpoint" class="text-xs font-mono text-emerald-400 break-all leading-relaxed">Loading...</code>
-                        <button onclick="copyText(document.getElementById('dev-api-endpoint').innerText)" class="bg-slate-800 hover:bg-slate-700 text-indigo-400 w-9 h-9 rounded-lg flex items-center justify-center shrink-0 transition-colors">
-                            <i class="fa-solid fa-copy text-sm"></i>
+                <!-- How to Use Card -->
+                <div class="glass-panel p-5">
+                    <h3 class="font-bold text-sm text-white mb-4 pb-3 border-b border-slate-700/60 flex items-center">
+                        <i class="fa-solid fa-book text-indigo-400 mr-2"></i> How to Use Developers API Tool
+                    </h3>
+                    <p class="text-xs text-slate-300 mb-4 leading-relaxed">Send a GET request with your API token and destination URL:</p>
+                    <div class="text-xs font-bold text-indigo-400 mb-2">JSON Request URL:</div>
+                    <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-3 flex items-start justify-between gap-2">
+                        <span id="api-example-url" class="text-[11px] font-mono text-slate-200 break-all leading-relaxed">Loading...</span>
+                        <button id="btn-copy-api-url" class="bg-slate-800 hover:bg-slate-700 text-indigo-400 p-2 rounded-lg shrink-0 transition">
+                            <i class="fa-regular fa-copy"></i>
                         </button>
                     </div>
                 </div>
@@ -307,18 +300,8 @@
         </nav>
     </div>
 
-    <!-- ADVANCED AD VIEWING UI -->
-    <div id="ui-ad-viewer" class="hidden min-h-screen flex flex-col items-center justify-center p-4 z-50">
-        <!-- TOP BANNER AD SLOT (320x50) -->
-        <div id="unlock-banner-top" class="glass-panel w-full max-w-sm p-2 mb-4 text-center border border-indigo-500/20">
-            <div class="text-[9px] font-semibold uppercase tracking-widest text-slate-500 mb-1">Advertisement</div>
-            <div class="min-h-[54px] w-full rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-center overflow-hidden">
-                <!-- PASTE YOUR TOP BANNER AD SCRIPT/IFRAME HERE (320x50) -->
-                <span class="text-[11px] text-slate-500"><i class="fa-solid fa-rectangle-ad mr-1.5 text-indigo-400"></i>Top Banner Ad (320×50)</span>
-            </div>
-        </div>
-
-        <!-- UNLOCK CARD (2 ADS TO UNLOCK) -->
+    <!-- ADVANCED AD VIEWING UI (UNLOCK SCREEN ONLY) -->
+    <div id="ui-ad-viewer" class="hidden min-h-screen flex flex-col items-center justify-center p-6 z-50">
         <div class="glass-panel w-full max-w-sm p-8 text-center shadow-2xl relative overflow-hidden">
             <div id="ad-blocker-warning" class="hidden bg-red-900/50 border border-red-500 rounded-lg p-4 mb-4">
                 <i class="fa-solid fa-ban text-3xl text-red-500 mb-2"></i><h3 class="text-red-400 font-bold text-sm mb-1">Ad Blocker Detected!</h3><p class="text-xs text-white">Disable Ad Blocker to unlock.</p>
@@ -332,25 +315,16 @@
             <button id="btn-watch-ad" disabled class="w-full bg-slate-800 text-slate-500 font-bold py-4 rounded-xl transition-all flex justify-center items-center shadow-lg"><span>Wait for Timer...</span></button>
             <button id="btn-get-link" class="hidden w-full success-gradient text-white font-bold py-4 rounded-xl text-lg shadow-lg shadow-emerald-500/30"><i class="fa-solid fa-arrow-up-right-from-square mr-2"></i> GET LINK</button>
         </div>
-
-        <!-- BOTTOM BANNER AD SLOT (320x50 / 300x250) -->
-        <div id="unlock-banner-bottom" class="glass-panel w-full max-w-sm p-2 mt-4 text-center border border-indigo-500/20">
-            <div class="text-[9px] font-semibold uppercase tracking-widest text-slate-500 mb-1">Sponsored</div>
-            <div class="min-h-[60px] w-full rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-center overflow-hidden">
-                <!-- PASTE YOUR BOTTOM BANNER AD SCRIPT/IFRAME HERE (320x50 or 300x250) -->
-                <span class="text-[11px] text-slate-500"><i class="fa-solid fa-rectangle-ad mr-1.5 text-indigo-400"></i>Bottom Banner Ad (320×50)</span>
-            </div>
-        </div>
     </div>
 
     <script>
         // --- API CONFIGURATION ---
-        const SUPABASE_URL = 'https://njajimfxgeeqottqtfps.supabase.co'; 
+        const SUPABASE_URL = 'https://njajimfxgeeqottqtfps.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_aGZqNobBml9W8fp6EJF-2w_ccn2kuCD';
-        const VERCEL_API_URL = `${window.location.origin}/api`; 
+        const VERCEL_API_URL = `${window.location.origin}/api`;
         
-        const BOT_USERNAME = 'Teleziplink_bot'; 
-        const APP_SHORT_NAME = 'httpsteleziplinkninevercel'; 
+        const BOT_USERNAME = 'Teleziplink_bot';
+        const APP_SHORT_NAME = 'httpsteleziplinkninevercel';
 
         let dbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
         let currentUserData = null;
@@ -360,8 +334,11 @@
         tg.expand();
         tg.setHeaderColor('#0f172a');
 
-        let currentAdStep = 1; let totalAdsRequired = 2;
-        window.invalidClickReason = null; 
+        let currentAdStep = 1;
+        let totalAdsRequired = 2;
+        window.invalidClickReason = null;
+        window.__inAppAdStarted = false;
+        window.adTimerInterval = null;
 
         function safeAlert(msg) { try { tg.showAlert(msg); } catch(e) { alert(msg); } }
         function copyText(text) {
@@ -369,7 +346,15 @@
             try { document.execCommand('copy'); safeAlert("Copied to clipboard!"); } catch (e) {} document.body.removeChild(el);
         }
 
-        function startInAppAds() {
+        function generateApiToken() {
+            const chars = '0123456789abcdef';
+            let token = 'tz_';
+            for (let i = 0; i < 32; i++) token += chars[Math.floor(Math.random() * chars.length)];
+            return token;
+        }
+
+        // Only triggered inside the TMA Unlock Screen (#ui-ad-viewer)
+        function startInAppAds(attempt = 0) {
             if (window.__inAppAdStarted) return;
             if (typeof show_12489174 === 'function') {
                 window.__inAppAdStarted = true;
@@ -384,50 +369,23 @@
                             everyPage: false
                         }
                     });
-                } catch(e) {}
+                } catch (e) {}
+            } else if (attempt < 15) {
+                setTimeout(() => startInAppAds(attempt + 1), 400);
             }
-        }
-
-        function generateRandomApiKey() {
-            const bytes = new Uint8Array(20);
-            window.crypto.getRandomValues(bytes);
-            return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
-        }
-
-        function renderApiKeyUI(apiKey) {
-            const keyEl = document.getElementById('dev-api-key');
-            const endpointEl = document.getElementById('dev-api-endpoint');
-            if(keyEl) keyEl.innerText = apiKey || 'Unavailable';
-            if(endpointEl) endpointEl.innerText = `${VERCEL_API_URL}?api=${apiKey || 'YOUR_API_TOKEN'}&url=yourdestinationlink.com&alias=CustomAlias`;
-        }
-
-        async function loadOrCreateApiKey() {
-            if(!currentUserData?.telegram_id) return;
-            if(currentUserData.api_key) {
-                renderApiKeyUI(currentUserData.api_key);
-                return;
-            }
-            const newKey = generateRandomApiKey();
-            try {
-                const { error } = await dbClient.from('users').update({ api_key: newKey }).eq('telegram_id', currentUserData.telegram_id);
-                if(!error) {
-                    currentUserData.api_key = newKey;
-                    renderApiKeyUI(newKey);
-                }
-            } catch(e) {}
         }
 
         function switchPage(pageId) {
             document.querySelectorAll('.page-content').forEach(el => el.classList.add('hidden'));
             document.getElementById(pageId)?.classList.remove('hidden');
             document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-            document.querySelector(`.nav-btn[data-target="${pageId}"]`)?.classList.add('active');
+            const navTarget = pageId === 'page-api' ? 'page-profile' : pageId;
+            document.querySelector(`.nav-btn[data-target="${navTarget}"]`)?.classList.add('active');
             
             if(pageId === 'page-links') loadLinks();
             if(pageId === 'page-home') generateDateReport();
             if(pageId === 'page-refer') fetchReferralDetails();
             if(pageId === 'page-wallet') loadWithdrawalHistory();
-            if(pageId === 'page-profile' || pageId === 'page-api') loadOrCreateApiKey();
         }
 
         async function initApp() {
@@ -438,24 +396,24 @@
                 if (adminSettings.maintenance_mode) {
                     document.getElementById('ui-loading').classList.add('hidden');
                     document.getElementById('ui-maintenance').classList.remove('hidden');
-                    return; // Stop app execution
+                    return;
                 }
 
                 let startParam = tg.initDataUnsafe?.start_param || new URLSearchParams(window.location.search).get('link');
                 
                 if (tg.initDataUnsafe?.user) {
                     const user = tg.initDataUnsafe.user;
-                    const { data: existUser } = await dbClient.from('users').select('*').eq('telegram_id', user.id).single();
+                    let { data: existUser } = await dbClient.from('users').select('*').eq('telegram_id', user.id).single();
                     if (existUser && existUser.is_blocked) return document.getElementById('loading-title').innerText = "Account Blocked";
 
-                    let activeUser = existUser;
                     if (!existUser) {
-                        const initialApiKey = generateRandomApiKey();
-                        const { data: createdUser } = await dbClient.from('users')
-                            .insert([{ telegram_id: user.id, first_name: user.first_name, username: user.username, api_key: initialApiKey }])
+                        const newApiKey = generateApiToken();
+                        const { data: insertedUser } = await dbClient
+                            .from('users')
+                            .insert([{ telegram_id: user.id, first_name: user.first_name, username: user.username, api_key: newApiKey }])
                             .select()
                             .single();
-                        activeUser = createdUser || { telegram_id: user.id, balance: 0, today_earnings: 0, total_clicks: 0, id: null, api_key: initialApiKey };
+                        existUser = insertedUser || { telegram_id: user.id, balance: 0, today_earnings: 0, total_clicks: 0, api_key: newApiKey, id: null };
 
                         if (startParam && startParam.startsWith('ref_')) {
                             const referrerId = parseInt(startParam.replace('ref_', ''), 10);
@@ -469,9 +427,15 @@
                                 } catch(e) {}
                             }
                         }
+                    } else if (!existUser.api_key) {
+                        const newApiKey = generateApiToken();
+                        await dbClient.from('users').update({ api_key: newApiKey }).eq('telegram_id', user.id);
+                        existUser.api_key = newApiKey;
                     }
-                    currentUserData = activeUser || { telegram_id: user.id, balance: 0, today_earnings: 0, total_clicks: 0, id: null };
-                } else if (!startParam) { return document.getElementById('loading-text').innerText = "Open inside Telegram App."; }
+                    currentUserData = existUser;
+                } else if (!startParam) {
+                    return document.getElementById('loading-text').innerText = "Open inside Telegram App.";
+                }
 
                 if (startParam && startParam.startsWith('link_')) {
                     window.currentShortId = startParam.replace('link_', '');
@@ -505,7 +469,6 @@
         }
 
         function setupDashboard() {
-            startInAppAds();
             // Popup
             document.getElementById('warning-popup').classList.remove('hidden');
             
@@ -519,17 +482,24 @@
                 document.getElementById('referral-link-display').innerText = `https://t.me/${BOT_USERNAME}/${APP_SHORT_NAME}?startapp=ref_${u.id}`;
             }
 
+            // Developers API Info
+            const apiKey = currentUserData?.api_key || 'Unavailable';
+            const apiExample = `${VERCEL_API_URL}?api=${apiKey}&url=yourdestinationlink.com&alias=CustomAlias`;
+            document.getElementById('api-token-display').innerText = apiKey;
+            document.getElementById('api-example-url').innerText = apiExample;
+            document.getElementById('btn-copy-api-token').addEventListener('click', () => copyText(apiKey));
+            document.getElementById('btn-copy-api-url').addEventListener('click', () => copyText(apiExample));
+
             // Stats
-            document.getElementById('header-balance').innerText = `$${parseFloat(currentUserData.balance || 0).toFixed(2)}`;
-            document.getElementById('wallet-balance-page').innerText = `$${parseFloat(currentUserData.balance || 0).toFixed(2)}`;
-            document.getElementById('stat-today-earn').innerText = `$${parseFloat(currentUserData.today_earnings || 0).toFixed(4)}`;
-            document.getElementById('stat-views').innerText = currentUserData.total_clicks || 0;
+            document.getElementById('header-balance').innerText = `$${parseFloat(currentUserData?.balance || 0).toFixed(2)}`;
+            document.getElementById('wallet-balance-page').innerText = `$${parseFloat(currentUserData?.balance || 0).toFixed(2)}`;
+            document.getElementById('stat-today-earn').innerText = `$${parseFloat(currentUserData?.today_earnings || 0).toFixed(4)}`;
+            document.getElementById('stat-views').innerText = currentUserData?.total_clicks || 0;
             document.getElementById('stat-cpm').innerText = `$${parseFloat(adminSettings.cpm || 0).toFixed(2)}`;
             document.getElementById('refer-commission').innerText = `${adminSettings.refer_percent || 10}%`;
             document.getElementById('min-withdraw-display').innerText = `$${parseFloat(adminSettings.min_withdraw || 5).toFixed(2)}`;
 
-            // Profile Links & API Key
-            loadOrCreateApiKey();
+            // Profile Links
             if(adminSettings.tg_channel_url) { document.getElementById('link-tg').href = adminSettings.tg_channel_url; document.getElementById('link-tg').classList.remove('hidden'); document.getElementById('link-tg').classList.add('flex'); }
             if(adminSettings.yt_channel_url) { document.getElementById('link-yt').href = adminSettings.yt_channel_url; document.getElementById('link-yt').classList.remove('hidden'); document.getElementById('link-yt').classList.add('flex'); if(adminSettings.tg_channel_url) document.getElementById('div-line-yt').classList.remove('hidden'); }
             if(adminSettings.privacy_url) { document.getElementById('link-privacy').href = adminSettings.privacy_url; document.getElementById('link-privacy').classList.remove('hidden'); document.getElementById('link-privacy').classList.add('flex'); }
@@ -588,16 +558,14 @@
 
             try {
                 const newBal = bal - amount;
-                // 1. Deduct Balance
                 await dbClient.from('users').update({ balance: newBal }).eq('id', currentUserData.id);
-                // 2. Insert Request
                 await dbClient.from('withdrawals').insert([{
                     user_id: currentUserData.id,
                     username: tg.initDataUnsafe?.user?.username || tg.initDataUnsafe?.user?.first_name || 'User',
                     amount: amount, method: method, details: details, status: 'pending'
                 }]);
 
-                currentUserData.balance = newBal; // Update local
+                currentUserData.balance = newBal;
                 document.getElementById('header-balance').innerText = `$${newBal.toFixed(2)}`;
                 document.getElementById('wallet-balance-page').innerText = `$${newBal.toFixed(2)}`;
                 document.getElementById('withdraw-amount').value = '';
@@ -652,7 +620,7 @@
         }
 
         async function fetchReferralDetails() {
-            if(!currentUserData.telegram_id) return;
+            if(!currentUserData?.telegram_id) return;
             const listContainer = document.getElementById('referrals-list');
             try {
                 const { data: refs } = await dbClient.from('referrals').select('*').eq('referrer_tg_id', currentUserData.telegram_id).order('created_at', { ascending: false });
@@ -676,7 +644,7 @@
         async function generateDateReport() {
             const listDiv = document.getElementById('earnings-list');
             const monthStr = document.getElementById('report-month').value;
-            if(!monthStr || !currentUserData.id) return;
+            if(!monthStr || !currentUserData?.id) return;
             listDiv.innerHTML = '<div class="text-center text-slate-500 py-4"><i class="fa-solid fa-circle-notch fa-spin"></i> Fetching...</div>';
 
             const [year, month] = monthStr.split('-');
@@ -704,26 +672,42 @@
             } catch(e) {}
         }
 
-        // AD FLOW LOGIC
+        // AD FLOW LOGIC (UNLOCK SCREEN ONLY)
         function startAdFlow() {
+            document.getElementById('ui-loading').classList.add('hidden');
+            document.getElementById('ui-ad-viewer').classList.remove('hidden');
             startInAppAds();
-            document.getElementById('ui-loading').classList.add('hidden'); document.getElementById('ui-ad-viewer').classList.remove('hidden'); setupAdStep();
+            setupAdStep();
         }
 
         function setupAdStep() {
+            if (window.adTimerInterval) clearInterval(window.adTimerInterval);
             document.getElementById('ad-progress-badge').innerText = `Ad ${currentAdStep} of ${totalAdsRequired}`;
             document.getElementById('ad-step-title').innerText = "Please Wait...";
-            document.getElementById('ad-timer-text').classList.remove('hidden'); document.getElementById('ad-loader-ring').classList.add('hidden');
-            let timeLeft = adminSettings.ad_timer || 5;
-            const btn = document.getElementById('btn-watch-ad'); const timerEl = document.getElementById('ad-timer-text');
+            document.getElementById('ad-blocker-warning').classList.add('hidden');
+            document.getElementById('ad-timer-text').classList.remove('hidden');
+            document.getElementById('ad-loader-ring').classList.add('hidden');
+
+            let timeLeft = parseInt(adminSettings.ad_time || adminSettings.ad_timer, 10) || 5;
+            const btn = document.getElementById('btn-watch-ad');
+            const timerEl = document.getElementById('ad-timer-text');
+
             timerEl.innerText = timeLeft;
-            btn.disabled = true; btn.onclick = null;
+            btn.classList.remove('hidden');
+            btn.disabled = true;
+            btn.onclick = null;
             btn.className = "w-full bg-slate-800 text-slate-500 font-bold py-4 rounded-xl flex justify-center items-center shadow-inner";
             btn.innerHTML = `Wait ${timeLeft}s...`;
             
-            const interval = setInterval(() => {
-                timeLeft--; timerEl.innerText = timeLeft; btn.innerHTML = `Wait ${timeLeft}s...`;
-                if (timeLeft <= 0) { clearInterval(interval); checkAdBlocker(btn, timerEl); }
+            window.adTimerInterval = setInterval(() => {
+                timeLeft--;
+                timerEl.innerText = timeLeft;
+                btn.innerHTML = `Wait ${timeLeft}s...`;
+                if (timeLeft <= 0) {
+                    clearInterval(window.adTimerInterval);
+                    window.adTimerInterval = null;
+                    checkAdBlocker(btn, timerEl);
+                }
             }, 1000);
         }
 
@@ -731,12 +715,15 @@
             if (typeof show_12489174 === 'undefined') {
                 document.getElementById('ad-blocker-warning').classList.remove('hidden');
                 document.getElementById('ad-step-title').innerText = "Action Required";
-                btn.classList.add('hidden'); timerEl.innerHTML = '<i class="fa-solid fa-ban text-red-500 text-xl"></i>';
+                btn.classList.add('hidden');
+                timerEl.innerHTML = '<i class="fa-solid fa-ban text-red-500 text-xl"></i>';
             } else {
                 document.getElementById('ad-step-title').innerText = `Watch Ad ${currentAdStep} of ${totalAdsRequired}`;
                 timerEl.innerHTML = '<i class="fa-solid fa-play text-indigo-500"></i>';
-                btn.disabled = false; btn.className = "w-full primary-gradient text-white font-bold py-4 rounded-xl flex justify-center items-center shadow-lg shadow-indigo-500/30";
-                btn.innerHTML = "Click to Watch Ad"; btn.onclick = executeAdClick;
+                btn.disabled = false;
+                btn.className = "w-full primary-gradient text-white font-bold py-4 rounded-xl flex justify-center items-center shadow-lg shadow-indigo-500/30";
+                btn.innerHTML = "Click to Watch Ad";
+                btn.onclick = executeAdClick;
             }
         }
 
@@ -744,19 +731,32 @@
             const btn = document.getElementById('btn-watch-ad');
             btn.disabled = true;
             btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-2"></i> Loading Ad...`;
-            document.getElementById('ad-loader-ring').classList.remove('hidden'); document.getElementById('ad-timer-text').classList.add('hidden');
-            if (typeof show_12489174 === 'function') { show_12489174().then(() => { handleAdSuccess(); }).catch(() => { handleAdSuccess(); }); }
+            document.getElementById('ad-loader-ring').classList.remove('hidden');
+            document.getElementById('ad-timer-text').classList.add('hidden');
+            if (typeof show_12489174 === 'function') {
+                show_12489174().then(() => { handleAdSuccess(); }).catch(() => { handleAdSuccess(); });
+            } else {
+                handleAdSuccess();
+            }
         }
 
         function handleAdSuccess() {
-            if (currentAdStep < totalAdsRequired) { currentAdStep++; setupAdStep(); } else { showFinalLink(); }
+            if (currentAdStep < totalAdsRequired) {
+                currentAdStep++;
+                setupAdStep();
+            } else {
+                showFinalLink();
+            }
         }
 
         async function showFinalLink() {
-            document.getElementById('btn-watch-ad').classList.add('hidden'); document.getElementById('ad-timer-container').classList.add('hidden');
-            document.getElementById('ad-progress-badge').classList.add('hidden'); document.getElementById('ad-step-title').innerText = "Link Unlocked!";
+            document.getElementById('btn-watch-ad').classList.add('hidden');
+            document.getElementById('ad-timer-container').classList.add('hidden');
+            document.getElementById('ad-progress-badge').classList.add('hidden');
+            document.getElementById('ad-step-title').innerText = "Link Unlocked!";
             
-            const getLinkBtn = document.getElementById('btn-get-link'); getLinkBtn.classList.remove('hidden');
+            const getLinkBtn = document.getElementById('btn-get-link');
+            getLinkBtn.classList.remove('hidden');
             
             if (window.invalidClickReason === "self") {
                 safeAlert("⚠️ This is your own link! Earnings will not be added.");
@@ -764,7 +764,13 @@
                 safeAlert("⚠️ You already viewed this link! Earnings won't be duplicated.");
             } else {
                 let clickerId = tg.initDataUnsafe?.user?.id || 0;
-                try { fetch(`${VERCEL_API_URL}/reward`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ short_id: window.currentShortId, clicker_tg_id: clickerId }) }); } catch(e){}
+                try {
+                    fetch(`${VERCEL_API_URL}/reward`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ short_id: window.currentShortId, clicker_tg_id: clickerId })
+                    });
+                } catch(e){}
             }
 
             const { data } = await dbClient.from('links').select('original_url').eq('short_id', window.currentShortId).single();
