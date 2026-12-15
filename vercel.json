@@ -1,7 +1,6 @@
 {
   "rewrites": [
     { "source": "/api", "destination": "/api/shorten" },
-    { "source": "/api/st", "destination": "/api/shorten" },
-    { "source": "/st", "destination": "/api/shorten" }
+    { "source": "/st", "destination": "/api/st" }
   ]
 }
