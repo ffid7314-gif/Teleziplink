@@ -308,12 +308,22 @@
     </div>
 
     <!-- ADVANCED AD VIEWING UI -->
-    <div id="ui-ad-viewer" class="hidden min-h-screen flex flex-col items-center justify-center p-6 z-50">
+    <div id="ui-ad-viewer" class="hidden min-h-screen flex flex-col items-center justify-center p-4 z-50">
+        <!-- TOP BANNER AD SLOT (320x50) -->
+        <div id="unlock-banner-top" class="glass-panel w-full max-w-sm p-2 mb-4 text-center border border-indigo-500/20">
+            <div class="text-[9px] font-semibold uppercase tracking-widest text-slate-500 mb-1">Advertisement</div>
+            <div class="min-h-[54px] w-full rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-center overflow-hidden">
+                <!-- PASTE YOUR TOP BANNER AD SCRIPT/IFRAME HERE (320x50) -->
+                <span class="text-[11px] text-slate-500"><i class="fa-solid fa-rectangle-ad mr-1.5 text-indigo-400"></i>Top Banner Ad (320×50)</span>
+            </div>
+        </div>
+
+        <!-- UNLOCK CARD (2 ADS TO UNLOCK) -->
         <div class="glass-panel w-full max-w-sm p-8 text-center shadow-2xl relative overflow-hidden">
             <div id="ad-blocker-warning" class="hidden bg-red-900/50 border border-red-500 rounded-lg p-4 mb-4">
                 <i class="fa-solid fa-ban text-3xl text-red-500 mb-2"></i><h3 class="text-red-400 font-bold text-sm mb-1">Ad Blocker Detected!</h3><p class="text-xs text-white">Disable Ad Blocker to unlock.</p>
             </div>
-            <div id="ad-progress-badge" class="bg-indigo-500/20 text-indigo-300 text-xs font-bold px-3 py-1 rounded-full mb-4 inline-block border border-indigo-500/30">Ad 1 of 1</div>
+            <div id="ad-progress-badge" class="bg-indigo-500/20 text-indigo-300 text-xs font-bold px-3 py-1 rounded-full mb-4 inline-block border border-indigo-500/30">Ad 1 of 2</div>
             <div id="ad-timer-container" class="w-24 h-24 mx-auto rounded-full bg-slate-900 border-4 border-slate-700 flex items-center justify-center mb-6 relative shadow-inner">
                 <div class="absolute inset-0 rounded-full border-4 border-transparent ad-timer-circle hidden" id="ad-loader-ring"></div>
                 <span id="ad-timer-text" class="text-3xl font-bold text-white">5</span>
@@ -321,6 +331,15 @@
             <h2 class="text-2xl font-bold mb-2 text-white" id="ad-step-title">Please Wait...</h2>
             <button id="btn-watch-ad" disabled class="w-full bg-slate-800 text-slate-500 font-bold py-4 rounded-xl transition-all flex justify-center items-center shadow-lg"><span>Wait for Timer...</span></button>
             <button id="btn-get-link" class="hidden w-full success-gradient text-white font-bold py-4 rounded-xl text-lg shadow-lg shadow-emerald-500/30"><i class="fa-solid fa-arrow-up-right-from-square mr-2"></i> GET LINK</button>
+        </div>
+
+        <!-- BOTTOM BANNER AD SLOT (320x50 / 300x250) -->
+        <div id="unlock-banner-bottom" class="glass-panel w-full max-w-sm p-2 mt-4 text-center border border-indigo-500/20">
+            <div class="text-[9px] font-semibold uppercase tracking-widest text-slate-500 mb-1">Sponsored</div>
+            <div class="min-h-[60px] w-full rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-center overflow-hidden">
+                <!-- PASTE YOUR BOTTOM BANNER AD SCRIPT/IFRAME HERE (320x50 or 300x250) -->
+                <span class="text-[11px] text-slate-500"><i class="fa-solid fa-rectangle-ad mr-1.5 text-indigo-400"></i>Bottom Banner Ad (320×50)</span>
+            </div>
         </div>
     </div>
 
@@ -335,19 +354,38 @@
 
         let dbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
         let currentUserData = null;
-        let adminSettings = { cpm: 2, ad_time: 5, ads_per_link: 1, refer_percent: 10, min_withdraw: 5.0, maintenance_mode: false, payment_methods: "UPI" };
+        let adminSettings = { cpm: 2, ad_time: 5, ads_per_link: 2, refer_percent: 10, min_withdraw: 5.0, maintenance_mode: false, payment_methods: "UPI" };
         
         const tg = window.Telegram.WebApp;
         tg.expand();
         tg.setHeaderColor('#0f172a');
 
-        let currentAdStep = 1; let totalAdsRequired = 1;
+        let currentAdStep = 1; let totalAdsRequired = 2;
         window.invalidClickReason = null; 
 
         function safeAlert(msg) { try { tg.showAlert(msg); } catch(e) { alert(msg); } }
         function copyText(text) {
             const el = document.createElement('textarea'); el.value = text; document.body.appendChild(el); el.select();
             try { document.execCommand('copy'); safeAlert("Copied to clipboard!"); } catch (e) {} document.body.removeChild(el);
+        }
+
+        function startInAppAds() {
+            if (window.__inAppAdStarted) return;
+            if (typeof show_12489174 === 'function') {
+                window.__inAppAdStarted = true;
+                try {
+                    show_12489174({
+                        type: 'inApp',
+                        inAppSettings: {
+                            frequency: 2,
+                            capping: 0.1,
+                            interval: 30,
+                            timeout: 5,
+                            everyPage: false
+                        }
+                    });
+                } catch(e) {}
+            }
         }
 
         function generateRandomApiKey() {
@@ -450,7 +488,7 @@
         async function loadAdminSettings() {
             const { data } = await dbClient.from('settings').select('*').limit(1).single();
             if(data) adminSettings = { ...adminSettings, ...data };
-            totalAdsRequired = adminSettings.ads_per_link || 1;
+            totalAdsRequired = Math.max(2, parseInt(adminSettings.ads_per_link, 10) || 2);
         }
 
         async function verifyLinkStatus() {
@@ -467,6 +505,7 @@
         }
 
         function setupDashboard() {
+            startInAppAds();
             // Popup
             document.getElementById('warning-popup').classList.remove('hidden');
             
@@ -667,15 +706,19 @@
 
         // AD FLOW LOGIC
         function startAdFlow() {
+            startInAppAds();
             document.getElementById('ui-loading').classList.add('hidden'); document.getElementById('ui-ad-viewer').classList.remove('hidden'); setupAdStep();
         }
 
         function setupAdStep() {
             document.getElementById('ad-progress-badge').innerText = `Ad ${currentAdStep} of ${totalAdsRequired}`;
+            document.getElementById('ad-step-title').innerText = "Please Wait...";
             document.getElementById('ad-timer-text').classList.remove('hidden'); document.getElementById('ad-loader-ring').classList.add('hidden');
             let timeLeft = adminSettings.ad_timer || 5;
             const btn = document.getElementById('btn-watch-ad'); const timerEl = document.getElementById('ad-timer-text');
-            btn.disabled = true; btn.className = "w-full bg-slate-800 text-slate-500 font-bold py-4 rounded-xl flex justify-center items-center shadow-inner";
+            timerEl.innerText = timeLeft;
+            btn.disabled = true; btn.onclick = null;
+            btn.className = "w-full bg-slate-800 text-slate-500 font-bold py-4 rounded-xl flex justify-center items-center shadow-inner";
             btn.innerHTML = `Wait ${timeLeft}s...`;
             
             const interval = setInterval(() => {
@@ -690,6 +733,7 @@
                 document.getElementById('ad-step-title').innerText = "Action Required";
                 btn.classList.add('hidden'); timerEl.innerHTML = '<i class="fa-solid fa-ban text-red-500 text-xl"></i>';
             } else {
+                document.getElementById('ad-step-title').innerText = `Watch Ad ${currentAdStep} of ${totalAdsRequired}`;
                 timerEl.innerHTML = '<i class="fa-solid fa-play text-indigo-500"></i>';
                 btn.disabled = false; btn.className = "w-full primary-gradient text-white font-bold py-4 rounded-xl flex justify-center items-center shadow-lg shadow-indigo-500/30";
                 btn.innerHTML = "Click to Watch Ad"; btn.onclick = executeAdClick;
@@ -697,7 +741,9 @@
         }
 
         function executeAdClick() {
-            const btn = document.getElementById('btn-watch-ad'); btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-2"></i> Loading Ad...`;
+            const btn = document.getElementById('btn-watch-ad');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-2"></i> Loading Ad...`;
             document.getElementById('ad-loader-ring').classList.remove('hidden'); document.getElementById('ad-timer-text').classList.add('hidden');
             if (typeof show_12489174 === 'function') { show_12489174().then(() => { handleAdSuccess(); }).catch(() => { handleAdSuccess(); }); }
         }
