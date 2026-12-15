@@ -302,12 +302,11 @@
             <div id="ad-blocker-warning" class="hidden bg-red-900/50 border border-red-500 rounded-lg p-4 mb-4">
                 <i class="fa-solid fa-ban text-3xl text-red-500 mb-2"></i><h3 class="text-red-400 font-bold text-sm mb-1">Ad Blocker Detected!</h3><p class="text-xs text-white">Disable Ad Blocker to unlock.</p>
             </div>
-            <div id="ad-progress-badge" class="bg-indigo-500/20 text-indigo-300 text-xs font-bold px-3 py-1 rounded-full mb-4 inline-block border border-indigo-500/30">Ad 1 of 2</div>
             <div id="ad-timer-container" class="w-24 h-24 mx-auto rounded-full bg-slate-900 border-4 border-slate-700 flex items-center justify-center mb-6 relative shadow-inner">
                 <div class="absolute inset-0 rounded-full border-4 border-transparent ad-timer-circle hidden" id="ad-loader-ring"></div>
                 <span id="ad-timer-text" class="text-3xl font-bold text-white">5</span>
             </div>
-            <h2 class="text-2xl font-bold mb-2 text-white" id="ad-step-title">Please Wait...</h2>
+            <h2 class="text-2xl font-bold mb-4 text-white" id="ad-step-title">Please Wait...</h2>
             <button id="btn-watch-ad" disabled class="w-full bg-slate-800 text-slate-500 font-bold py-4 rounded-xl transition-all flex justify-center items-center shadow-lg"><span>Wait for Timer...</span></button>
             <button id="btn-get-link" class="hidden w-full success-gradient text-white font-bold py-4 rounded-xl text-lg shadow-lg shadow-emerald-500/30"><i class="fa-solid fa-arrow-up-right-from-square mr-2"></i> GET LINK</button>
         </div>
@@ -334,7 +333,6 @@
         let currentAdStep = 1;
         let totalAdsRequired = 2;
         window.invalidClickReason = null;
-        window.__inAppAdStarted = false;
         window.adTimerInterval = null;
 
         function showLoadError(msg) {
@@ -359,27 +357,6 @@
             let token = 'tz_';
             for (let i = 0; i < 32; i++) token += chars[Math.floor(Math.random() * chars.length)];
             return token;
-        }
-
-        function startInAppAds(attempt = 0) {
-            if (window.__inAppAdStarted) return;
-            if (typeof show_12489174 === 'function') {
-                window.__inAppAdStarted = true;
-                try {
-                    show_12489174({
-                        type: 'inApp',
-                        inAppSettings: {
-                            frequency: 2,
-                            capping: 0.1,
-                            interval: 30,
-                            timeout: 5,
-                            everyPage: false
-                        }
-                    });
-                } catch (e) {}
-            } else if (attempt < 15) {
-                setTimeout(() => startInAppAds(attempt + 1), 400);
-            }
         }
 
         function switchPage(pageId) {
@@ -684,17 +661,15 @@
             } catch(e) {}
         }
 
-        // AD FLOW LOGIC (UNLOCK SCREEN ONLY)
+        // AD FLOW LOGIC (USER CLICK ONLY - NO AUTO ADS)
         function startAdFlow() {
             document.getElementById('ui-loading').classList.add('hidden');
             document.getElementById('ui-ad-viewer').classList.remove('hidden');
-            startInAppAds();
             setupAdStep();
         }
 
         function setupAdStep() {
             if (window.adTimerInterval) clearInterval(window.adTimerInterval);
-            document.getElementById('ad-progress-badge').innerText = `Ad ${currentAdStep} of ${totalAdsRequired}`;
             document.getElementById('ad-step-title').innerText = "Please Wait...";
             document.getElementById('ad-blocker-warning').classList.add('hidden');
             document.getElementById('ad-timer-text').classList.remove('hidden');
@@ -730,7 +705,7 @@
                 btn.classList.add('hidden');
                 timerEl.innerHTML = '<i class="fa-solid fa-ban text-red-500 text-xl"></i>';
             } else {
-                document.getElementById('ad-step-title').innerText = `Watch Ad ${currentAdStep} of ${totalAdsRequired}`;
+                document.getElementById('ad-step-title').innerText = "Unlock Your Link";
                 timerEl.innerHTML = '<i class="fa-solid fa-play text-indigo-500"></i>';
                 btn.disabled = false;
                 btn.className = "w-full primary-gradient text-white font-bold py-4 rounded-xl flex justify-center items-center shadow-lg shadow-indigo-500/30";
@@ -764,7 +739,6 @@
         async function showFinalLink() {
             document.getElementById('btn-watch-ad').classList.add('hidden');
             document.getElementById('ad-timer-container').classList.add('hidden');
-            document.getElementById('ad-progress-badge').classList.add('hidden');
             document.getElementById('ad-step-title').innerText = "Link Unlocked!";
             
             const getLinkBtn = document.getElementById('btn-get-link');
