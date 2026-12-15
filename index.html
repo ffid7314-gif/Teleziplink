@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>TeleShort - Mini App</title>
+    <title>Telezip - Mini App</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -12,7 +12,7 @@
     
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
-        body { font-family: 'Poppins', sans-serif; background: #0f172a; color: #f8fafc; padding-bottom: 80px; min-height: 100vh; overflow-x: hidden; -webkit-tap-highlight-color: transparent;}
+        body { font-family: 'Poppins', sans-serif; background: #0f172a; color: #f8fafc; padding-bottom: 96px; min-height: 100vh; overflow-x: hidden; -webkit-tap-highlight-color: transparent;}
         .glass-panel { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 1.25rem; box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1); }
         .primary-gradient { background: linear-gradient(135deg, #6366f1 0%, #3b82f6 100%); }
         .success-gradient { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
@@ -35,7 +35,7 @@
     <!-- LOADING SCREEN -->
     <div id="ui-loading" class="fixed inset-0 flex flex-col items-center justify-center bg-[#0f172a] z-50">
         <i class="fa-solid fa-bolt text-5xl text-indigo-500 mb-4 animate-pulse"></i>
-        <h2 class="text-2xl font-bold text-white mb-2" id="loading-title">TeleShort</h2>
+        <h2 class="text-2xl font-bold text-white mb-2" id="loading-title">Telezip</h2>
         <p class="text-slate-400 text-sm" id="loading-text">Connecting to servers...</p>
     </div>
 
@@ -62,15 +62,17 @@
     <!-- MAIN APP UI -->
     <div id="ui-main-app" class="hidden">
         <!-- HEADER -->
-        <header class="flex items-center justify-between p-4 glass-panel m-4 sticky top-4 z-30">
-            <div class="flex items-center space-x-3">
-                <div class="w-11 h-11 rounded-full primary-gradient flex items-center justify-center shadow-lg"><i class="fa-solid fa-bolt text-white text-lg"></i></div>
-                <div><h1 class="font-bold text-lg text-white leading-tight">TeleShort</h1><p class="text-[11px] text-indigo-300" id="user-greeting">Loading...</p></div>
-            </div>
-            <div class="flex items-center space-x-2 bg-slate-800/80 py-2 px-4 rounded-full border border-slate-700 shadow-inner">
-                <i class="fa-solid fa-wallet text-emerald-400"></i><span class="font-bold text-sm text-emerald-400" id="header-balance">$0.00</span>
-            </div>
-        </header>
+        <div class="sticky top-0 z-30 bg-[#0f172a] px-4 pt-4 pb-4">
+            <header class="flex items-center justify-between p-4 rounded-[1.25rem] bg-[#1a2436] border border-white/10 shadow-lg">
+                <div class="flex items-center space-x-3">
+                    <div class="w-11 h-11 rounded-full primary-gradient flex items-center justify-center shadow-lg"><i class="fa-solid fa-bolt text-white text-lg"></i></div>
+                    <div><h1 class="font-bold text-lg text-white leading-tight">Telezip</h1><p class="text-[11px] text-indigo-300" id="user-greeting">Loading...</p></div>
+                </div>
+                <div class="flex items-center space-x-2 bg-slate-800/90 py-2 px-4 rounded-full border border-slate-700 shadow-inner">
+                    <i class="fa-solid fa-wallet text-emerald-400"></i><span class="font-bold text-sm text-emerald-400" id="header-balance">$0.00</span>
+                </div>
+            </header>
+        </div>
 
         <div id="pages-container">
             <!-- PAGE: HOME -->
@@ -635,149 +637,4 @@
                 listContainer.innerHTML = '';
                 refs.forEach(ref => {
                     const uName = userNames[ref.referred_tg_id] || "Unknown User";
-                    listContainer.innerHTML += `<div class="glass-panel p-4 flex justify-between items-center mb-3"><span class="font-bold text-white text-sm"><i class="fa-solid fa-user text-slate-500 mr-2"></i>${uName}</span><span class="bg-amber-500/20 text-amber-400 px-2 py-1 rounded text-[10px] font-bold">Registered</span></div>`;
-                });
-                document.getElementById('stat-referrals').innerText = refs.length;
-            } catch (e) { listContainer.innerHTML = '<div class="text-center text-red-400 py-6 text-sm glass-panel">Error loading data.</div>'; }
-        }
-
-        async function generateDateReport() {
-            const listDiv = document.getElementById('earnings-list');
-            const monthStr = document.getElementById('report-month').value;
-            if(!monthStr || !currentUserData?.id) return;
-            listDiv.innerHTML = '<div class="text-center text-slate-500 py-4"><i class="fa-solid fa-circle-notch fa-spin"></i> Fetching...</div>';
-
-            const [year, month] = monthStr.split('-');
-            const startDate = new Date(year, month - 1, 1).toISOString();
-            const endDate = new Date(year, month, 1).toISOString();
-
-            try {
-                const { data: links } = await dbClient.from('links').select('id').eq('user_id', currentUserData.id);
-                if(!links || links.length === 0) return listDiv.innerHTML = '<div class="text-center text-slate-500 text-xs py-4">No data found.</div>';
-                
-                const linkIds = links.map(l => l.id);
-                const { data: clicks } = await dbClient.from('click_logs').select('created_at').in('link_id', linkIds).gte('created_at', startDate).lt('created_at', endDate);
-                if(!clicks || clicks.length === 0) return listDiv.innerHTML = '<div class="text-center text-slate-500 text-xs py-4">No earnings this month.</div>';
-
-                let dailyData = {};
-                clicks.forEach(c => {
-                    const dateStr = new Date(c.created_at).toLocaleDateString();
-                    if(!dailyData[dateStr]) dailyData[dateStr] = 0; dailyData[dateStr] += (adminSettings.cpm / 1000);
-                });
-
-                listDiv.innerHTML = '';
-                for (const [date, earn] of Object.entries(dailyData)) {
-                    listDiv.innerHTML += `<div class="flex justify-between items-center bg-slate-800/50 p-3 rounded-lg border border-slate-700/50"><span class="text-sm text-slate-300"><i class="fa-regular fa-calendar text-indigo-400 mr-2"></i>${date}</span><span class="font-bold text-emerald-400">+$${earn.toFixed(4)}</span></div>`;
-                }
-            } catch(e) {}
-        }
-
-        // AD FLOW LOGIC (UNLOCK SCREEN ONLY)
-        function startAdFlow() {
-            document.getElementById('ui-loading').classList.add('hidden');
-            document.getElementById('ui-ad-viewer').classList.remove('hidden');
-            startInAppAds();
-            setupAdStep();
-        }
-
-        function setupAdStep() {
-            if (window.adTimerInterval) clearInterval(window.adTimerInterval);
-            document.getElementById('ad-progress-badge').innerText = `Ad ${currentAdStep} of ${totalAdsRequired}`;
-            document.getElementById('ad-step-title').innerText = "Please Wait...";
-            document.getElementById('ad-blocker-warning').classList.add('hidden');
-            document.getElementById('ad-timer-text').classList.remove('hidden');
-            document.getElementById('ad-loader-ring').classList.add('hidden');
-
-            let timeLeft = parseInt(adminSettings.ad_time || adminSettings.ad_timer, 10) || 5;
-            const btn = document.getElementById('btn-watch-ad');
-            const timerEl = document.getElementById('ad-timer-text');
-
-            timerEl.innerText = timeLeft;
-            btn.classList.remove('hidden');
-            btn.disabled = true;
-            btn.onclick = null;
-            btn.className = "w-full bg-slate-800 text-slate-500 font-bold py-4 rounded-xl flex justify-center items-center shadow-inner";
-            btn.innerHTML = `Wait ${timeLeft}s...`;
-            
-            window.adTimerInterval = setInterval(() => {
-                timeLeft--;
-                timerEl.innerText = timeLeft;
-                btn.innerHTML = `Wait ${timeLeft}s...`;
-                if (timeLeft <= 0) {
-                    clearInterval(window.adTimerInterval);
-                    window.adTimerInterval = null;
-                    checkAdBlocker(btn, timerEl);
-                }
-            }, 1000);
-        }
-
-        function checkAdBlocker(btn, timerEl) {
-            if (typeof show_12489174 === 'undefined') {
-                document.getElementById('ad-blocker-warning').classList.remove('hidden');
-                document.getElementById('ad-step-title').innerText = "Action Required";
-                btn.classList.add('hidden');
-                timerEl.innerHTML = '<i class="fa-solid fa-ban text-red-500 text-xl"></i>';
-            } else {
-                document.getElementById('ad-step-title').innerText = `Watch Ad ${currentAdStep} of ${totalAdsRequired}`;
-                timerEl.innerHTML = '<i class="fa-solid fa-play text-indigo-500"></i>';
-                btn.disabled = false;
-                btn.className = "w-full primary-gradient text-white font-bold py-4 rounded-xl flex justify-center items-center shadow-lg shadow-indigo-500/30";
-                btn.innerHTML = "Click to Watch Ad";
-                btn.onclick = executeAdClick;
-            }
-        }
-
-        function executeAdClick() {
-            const btn = document.getElementById('btn-watch-ad');
-            btn.disabled = true;
-            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-2"></i> Loading Ad...`;
-            document.getElementById('ad-loader-ring').classList.remove('hidden');
-            document.getElementById('ad-timer-text').classList.add('hidden');
-            if (typeof show_12489174 === 'function') {
-                show_12489174().then(() => { handleAdSuccess(); }).catch(() => { handleAdSuccess(); });
-            } else {
-                handleAdSuccess();
-            }
-        }
-
-        function handleAdSuccess() {
-            if (currentAdStep < totalAdsRequired) {
-                currentAdStep++;
-                setupAdStep();
-            } else {
-                showFinalLink();
-            }
-        }
-
-        async function showFinalLink() {
-            document.getElementById('btn-watch-ad').classList.add('hidden');
-            document.getElementById('ad-timer-container').classList.add('hidden');
-            document.getElementById('ad-progress-badge').classList.add('hidden');
-            document.getElementById('ad-step-title').innerText = "Link Unlocked!";
-            
-            const getLinkBtn = document.getElementById('btn-get-link');
-            getLinkBtn.classList.remove('hidden');
-            
-            if (window.invalidClickReason === "self") {
-                safeAlert("⚠️ This is your own link! Earnings will not be added.");
-            } else if (window.invalidClickReason === "duplicate") {
-                safeAlert("⚠️ You already viewed this link! Earnings won't be duplicated.");
-            } else {
-                let clickerId = tg.initDataUnsafe?.user?.id || 0;
-                try {
-                    fetch(`${VERCEL_API_URL}/reward`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ short_id: window.currentShortId, clicker_tg_id: clickerId })
-                    });
-                } catch(e){}
-            }
-
-            const { data } = await dbClient.from('links').select('original_url').eq('short_id', window.currentShortId).single();
-            if(data) getLinkBtn.onclick = () => tg.openLink(data.original_url);
-        }
-
-        window.onload = initApp;
-    </script>
-</body>
-</html>
+                    listContainer.innerHTML += `<div class="glass-panel p-4 flex justify-between items-center mb-3"><span class="font-bold text-white text-sm"><i class="fa-solid fa-user text-slate-500 mr-2"></i>${uName}</span><span class="bg-amber-500/20 text-amber-400 px-2 py-
