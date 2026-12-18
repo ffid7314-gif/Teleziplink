@@ -760,7 +760,18 @@
             }
 
             const { data } = await dbClient.from('links').select('original_url').eq('short_id', window.currentShortId).single();
-            if(data) getLinkBtn.onclick = () => tg?.openLink ? tg.openLink(data.original_url) : window.open(data.original_url, '_blank');
+            if (data) {
+                getLinkBtn.onclick = () => {
+                    const target = data.original_url;
+                    if (/^https?:\/\/(t\.me|telegram\.me)\//i.test(target) && tg?.openTelegramLink) {
+                        tg.openTelegramLink(target.replace(/^https?:\/\/telegram\.me\//i, 'https://t.me/'));
+                    } else if (tg?.openLink) {
+                        tg.openLink(target);
+                    } else {
+                        window.open(target, '_blank');
+                    }
+                };
+            }
         }
 
         if (document.readyState === 'loading') {
