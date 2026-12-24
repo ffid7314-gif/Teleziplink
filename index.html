@@ -1022,8 +1022,8 @@
 
         // --- UNLOCK / AD FLOW (ADSGRAM INTERSTITIAL, USER-TRIGGERED ONLY) ---
         function startAdFlow() {
-            currentAdStep = 1;
-            totalAdsRequired = Math.max(1, parseInt(adminSettings.ads_per_link, 10) || 3);
+            currentAdStep = 3;
+            totalAdsRequired = Math.max(3, parseInt(adminSettings.ads_per_link, 10) || 3);
             document.getElementById('ui-loading').classList.add('hidden');
             document.getElementById('ui-ad-viewer').classList.remove('hidden');
             getAdsgramController();
