@@ -9,15 +9,50 @@
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <script src="https://libtl.com/sdk.js" data-zone="12489174" data-sdk="show_12489174" async></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    
+
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
-        body { font-family: 'Poppins', sans-serif; background: #0f172a; color: #f8fafc; padding-bottom: 96px; min-height: 100vh; overflow-x: hidden; -webkit-tap-highlight-color: transparent;}
-        .glass-panel { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 1.25rem; box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1); }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #0f172a;
+            color: #f8fafc;
+            padding-bottom: 96px;
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 1.25rem;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+        .header-card {
+            background: #1a2436;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 1.25rem;
+            box-shadow: 0 10px 30px rgba(2, 6, 23, 0.45);
+        }
+        .unlock-bg {
+            background:
+                radial-gradient(circle at 80% 10%, rgba(99, 102, 241, 0.22), transparent 45%),
+                radial-gradient(circle at 20% 90%, rgba(6, 182, 212, 0.18), transparent 48%),
+                #060b16;
+        }
+        .unlock-card {
+            background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            border-radius: 1.75rem;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+        }
         .primary-gradient { background: linear-gradient(135deg, #6366f1 0%, #3b82f6 100%); }
-        .continue-gradient { background: linear-gradient(135deg, #7c3aed 0%, #06b6d4 100%); box-shadow: 0 8px 25px rgba(6, 182, 212, 0.35); }
+        .continue-gradient {
+            background: linear-gradient(90deg, #7c3aed 0%, #4f46e5 45%, #06b6d4 100%);
+            box-shadow: 0 10px 28px rgba(56, 189, 248, 0.28), 0 4px 16px rgba(124, 58, 237, 0.3);
+        }
         .success-gradient { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
-        .unlock-bg { background: radial-gradient(circle at 80% 10%, rgba(124, 58, 237, 0.22), transparent 45%), radial-gradient(circle at 20% 90%, rgba(6, 182, 212, 0.18), transparent 45%), #0a0f1d; }
         .nav-item { color: #64748b; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
         .nav-item.active { color: #60a5fa; transform: translateY(-4px); }
         .nav-item.active .nav-icon { background: rgba(96, 165, 250, 0.15); color: #60a5fa; box-shadow: 0 0 15px rgba(96, 165, 250, 0.2); }
@@ -27,50 +62,74 @@
         ::-webkit-scrollbar-thumb { background: #475569; border-radius: 10px; }
         .fade-in { animation: fadeIn 0.3s ease-in-out; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-        select { -webkit-appearance: none; -moz-appearance: none; appearance: none; background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" fill="%2394a3b8" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg>') no-repeat right 10px center; background-size: 20px; }
+
+        select {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" fill="%2394a3b8" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg>') no-repeat right 10px center;
+            background-size: 20px;
+        }
     </style>
 </head>
 <body>
 
     <!-- LOADING SCREEN -->
-    <div id="ui-loading" class="fixed inset-0 flex flex-col items-center justify-center bg-[#0f172a] z-50 px-6 text-center">
+    <div id="ui-loading" class="fixed inset-0 flex flex-col items-center justify-center bg-[#0f172a] px-6 text-center z-50">
         <i class="fa-solid fa-bolt text-5xl text-indigo-500 mb-4 animate-pulse"></i>
         <h2 class="text-2xl font-bold text-white mb-2" id="loading-title">Telezip</h2>
-        <p class="text-slate-400 text-sm mb-4" id="loading-text">Connecting to servers...</p>
-        <button id="btn-retry-load" onclick="location.reload()" class="hidden primary-gradient text-white text-xs font-bold px-5 py-2.5 rounded-xl shadow-lg">Retry</button>
+        <p class="text-slate-400 text-sm max-w-xs" id="loading-text">Connecting to servers...</p>
+        <p class="text-red-400 text-xs mt-2 max-w-xs hidden" id="loading-error"></p>
+        <button id="btn-retry-load" onclick="retryInit()" class="hidden mt-5 px-6 py-2.5 rounded-xl primary-gradient text-white text-sm font-bold shadow-lg active:scale-95 transition-transform">
+            <i class="fa-solid fa-rotate-right mr-2"></i>Retry
+        </button>
     </div>
 
     <!-- MAINTENANCE SCREEN -->
-    <div id="ui-maintenance" class="fixed inset-0 flex flex-col items-center justify-center bg-[#0f172a] z-50 hidden fade-in">
-        <div class="glass-panel p-8 max-w-sm text-center border border-amber-500/30">
-            <div class="w-20 h-20 bg-amber-500/20 rounded-full mx-auto flex items-center justify-center mb-6"><i class="fa-solid fa-person-digging text-4xl text-amber-500"></i></div>
+    <div id="ui-maintenance" class="fixed inset-0 flex flex-col items-center justify-center bg-[#0f172a] px-4 z-50 hidden fade-in">
+        <div class="glass-panel p-8 max-w-sm w-full text-center border border-amber-500/30">
+            <div class="w-20 h-20 bg-amber-500/20 rounded-full mx-auto flex items-center justify-center mb-6">
+                <i class="fa-solid fa-person-digging text-4xl text-amber-500"></i>
+            </div>
             <h2 class="text-2xl font-bold text-white mb-2">Under Maintenance</h2>
             <p class="text-sm text-slate-300 mb-6">We are currently upgrading our servers to serve you better. Please check back later!</p>
-            <button onclick="tg?.close?.()" class="w-full bg-slate-800 text-white font-bold py-3 rounded-xl transition-all hover:bg-slate-700">Close App</button>
+            <button onclick="closeMiniApp()" class="w-full bg-slate-800 text-white font-bold py-3 rounded-xl transition-all hover:bg-slate-700">Close App</button>
         </div>
     </div>
 
     <!-- WARNING POPUP -->
     <div id="warning-popup" class="fixed inset-0 z-[60] bg-[#0f172a]/90 backdrop-blur-sm flex items-center justify-center hidden fade-in">
         <div class="glass-panel p-6 m-4 max-w-sm text-center border border-red-500/50 shadow-2xl shadow-red-500/20">
-            <div class="w-16 h-16 bg-red-500/20 rounded-full mx-auto flex items-center justify-center mb-4"><i class="fa-solid fa-triangle-exclamation text-3xl text-red-500"></i></div>
+            <div class="w-16 h-16 bg-red-500/20 rounded-full mx-auto flex items-center justify-center mb-4">
+                <i class="fa-solid fa-triangle-exclamation text-3xl text-red-500"></i>
+            </div>
             <h2 class="text-xl font-bold text-white mb-2">Important Rules!</h2>
-            <p class="text-sm text-slate-300 mb-6"><span class="text-red-400 font-bold">1.</span> NO VPN Allowed.<br><span class="text-red-400 font-bold">2.</span> NO Self-Clicking.<br><br>Violations will result in an instant <span class="font-bold text-red-400">Account BAN</span> without payout.</p>
+            <p class="text-sm text-slate-300 mb-6">
+                <span class="text-red-400 font-bold">1.</span> NO VPN Allowed.<br>
+                <span class="text-red-400 font-bold">2.</span> NO Self-Clicking.<br><br>
+                Violations will result in an instant <span class="font-bold text-red-400">Account BAN</span> without payout.
+            </p>
             <button onclick="document.getElementById('warning-popup').classList.add('hidden')" class="w-full bg-red-600 hover:bg-red-500 text-white font-bold py-3 rounded-xl transition-all">I Agree</button>
         </div>
     </div>
 
     <!-- MAIN APP UI -->
     <div id="ui-main-app" class="hidden">
-        <!-- HEADER -->
+        <!-- STICKY HEADER (SOLID OPAQUE WRAPPER TO PREVENT OVERLAP) -->
         <div class="sticky top-0 z-30 bg-[#0f172a] px-4 pt-4 pb-4">
-            <header class="flex items-center justify-between p-4 rounded-[1.25rem] bg-[#1a2436] border border-white/10 shadow-lg">
+            <header class="flex items-center justify-between p-4 header-card">
                 <div class="flex items-center space-x-3">
-                    <div class="w-11 h-11 rounded-full primary-gradient flex items-center justify-center shadow-lg"><i class="fa-solid fa-bolt text-white text-lg"></i></div>
-                    <div><h1 class="font-bold text-lg text-white leading-tight">Telezip</h1><p class="text-[11px] text-indigo-300" id="user-greeting">Loading...</p></div>
+                    <div class="w-11 h-11 rounded-full primary-gradient flex items-center justify-center shadow-lg">
+                        <i class="fa-solid fa-bolt text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-lg text-white leading-tight">Telezip</h1>
+                        <p class="text-[11px] text-indigo-300" id="user-greeting">Loading...</p>
+                    </div>
                 </div>
-                <div class="flex items-center space-x-2 bg-slate-800/90 py-2 px-4 rounded-full border border-slate-700 shadow-inner">
-                    <i class="fa-solid fa-wallet text-emerald-400"></i><span class="font-bold text-sm text-emerald-400" id="header-balance">$0.00</span>
+                <div class="flex items-center space-x-2 bg-slate-800 py-2 px-4 rounded-full border border-slate-700 shadow-inner">
+                    <i class="fa-solid fa-wallet text-emerald-400"></i>
+                    <span class="font-bold text-sm text-emerald-400" id="header-balance">$0.00</span>
                 </div>
             </header>
         </div>
@@ -79,7 +138,9 @@
             <!-- PAGE: HOME -->
             <div id="page-home" class="page-content fade-in">
                 <div class="mx-4 mb-6 p-6 glass-panel relative overflow-hidden">
-                    <h2 class="text-xs font-bold text-indigo-400 mb-3 uppercase tracking-wider"><i class="fa-solid fa-link mr-2"></i> Create Short Link</h2>
+                    <h2 class="text-xs font-bold text-indigo-400 mb-3 uppercase tracking-wider">
+                        <i class="fa-solid fa-link mr-2"></i> Create Short Link
+                    </h2>
                     <input type="url" id="long-url-input" placeholder="Paste your long URL here..." class="w-full bg-slate-900/80 border border-slate-700 text-white rounded-xl p-4 mb-4 focus:outline-none focus:border-indigo-500 transition-colors text-sm shadow-inner">
                     <button id="btn-shorten" class="w-full primary-gradient hover:opacity-90 text-white font-bold py-4 rounded-xl flex items-center justify-center space-x-2 shadow-lg shadow-indigo-500/25 transition-transform active:scale-95">
                         <i class="fa-solid fa-wand-magic-sparkles"></i><span>Shorten & Earn</span>
@@ -87,7 +148,9 @@
                     <div id="shorten-result" class="hidden mt-5 p-2 bg-gradient-to-r from-emerald-500/20 to-teal-500/20 border border-emerald-500/30 rounded-xl">
                         <div class="flex justify-between items-center bg-slate-900 rounded-lg p-3">
                             <span id="short-link-display" class="text-sm font-mono text-emerald-400 truncate w-[80%]"></span>
-                            <button id="btn-copy-link" class="bg-slate-800 w-10 h-10 rounded-lg text-emerald-400 flex items-center justify-center hover:bg-slate-700 transition-colors"><i class="fa-solid fa-copy"></i></button>
+                            <button id="btn-copy-link" class="bg-slate-800 w-10 h-10 rounded-lg text-emerald-400 flex items-center justify-center hover:bg-slate-700 transition-colors">
+                                <i class="fa-solid fa-copy"></i>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -95,14 +158,19 @@
                 <div class="grid grid-cols-2 gap-4 mx-4 mb-6">
                     <div class="glass-panel p-5 text-center relative overflow-hidden">
                         <div class="absolute -right-3 -bottom-3 opacity-5"><i class="fa-solid fa-chart-line text-6xl"></i></div>
-                        <div class="text-slate-400 text-xs mb-1 uppercase font-semibold">Today's Earn</div><div class="text-2xl font-bold text-emerald-400" id="stat-today-earn">$0.00</div>
+                        <div class="text-slate-400 text-xs mb-1 uppercase font-semibold">Today's Earn</div>
+                        <div class="text-2xl font-bold text-emerald-400" id="stat-today-earn">$0.00</div>
                     </div>
                     <div class="glass-panel p-5 text-center relative overflow-hidden">
                         <div class="absolute -right-3 -bottom-3 opacity-5"><i class="fa-solid fa-eye text-6xl"></i></div>
-                        <div class="text-slate-400 text-xs mb-1 uppercase font-semibold">Total Views</div><div class="text-2xl font-bold text-white" id="stat-views">0</div>
+                        <div class="text-slate-400 text-xs mb-1 uppercase font-semibold">Total Views</div>
+                        <div class="text-2xl font-bold text-white" id="stat-views">0</div>
                     </div>
                     <div class="glass-panel p-5 col-span-2 flex justify-between items-center bg-gradient-to-r from-slate-800 to-indigo-900/30">
-                        <div><div class="text-indigo-300 text-xs font-bold uppercase mb-1">Global CPM Rate</div><div class="text-[10px] text-slate-400">Valid for all countries</div></div>
+                        <div>
+                            <div class="text-indigo-300 text-xs font-bold uppercase mb-1">Global CPM Rate</div>
+                            <div class="text-[10px] text-slate-400">Valid for all countries</div>
+                        </div>
                         <div class="text-3xl font-bold text-indigo-400" id="stat-cpm">$0.00</div>
                     </div>
                 </div>
@@ -128,11 +196,54 @@
                 </div>
             </div>
 
+            <!-- PAGE: DEVELOPERS API -->
+            <div id="page-api" class="page-content hidden mx-4 mb-6 fade-in">
+                <h2 class="text-xl font-bold mb-4 text-white"><i class="fa-solid fa-code text-cyan-400 mr-2"></i> Developers API</h2>
+
+                <div class="glass-panel p-5 mb-4 border border-cyan-500/20">
+                    <div class="text-xs font-bold text-slate-400 uppercase mb-2">Your API Token</div>
+                    <div class="flex items-center justify-between bg-slate-900 rounded-xl p-3 border border-slate-700 mb-3">
+                        <span id="api-key-display" class="text-xs font-mono text-cyan-300 truncate pr-2">Generating...</span>
+                        <button id="btn-copy-api-key" class="bg-slate-800 px-3 py-2 rounded-lg text-cyan-400 text-xs font-bold hover:bg-slate-700 shrink-0">
+                            <i class="fa-solid fa-copy mr-1"></i>Copy
+                        </button>
+                    </div>
+                    <button id="btn-regen-api-key" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold py-2.5 rounded-xl border border-slate-700 transition">
+                        <i class="fa-solid fa-rotate mr-1.5"></i> Regenerate API Token
+                    </button>
+                </div>
+
+                <div class="glass-panel p-5 mb-4">
+                    <div class="text-xs font-bold text-slate-400 uppercase mb-2">Shortener Domain</div>
+                    <div class="flex items-center justify-between bg-slate-900 rounded-xl p-3 border border-slate-700 mb-4">
+                        <span id="api-domain-display" class="text-xs font-mono text-emerald-400 truncate pr-2"></span>
+                        <button id="btn-copy-api-domain" class="bg-slate-800 px-3 py-2 rounded-lg text-emerald-400 text-xs font-bold hover:bg-slate-700 shrink-0">
+                            <i class="fa-solid fa-copy"></i>
+                        </button>
+                    </div>
+
+                    <div class="text-xs font-bold text-slate-400 uppercase mb-2">API Endpoint URL</div>
+                    <div class="flex items-center justify-between bg-slate-900 rounded-xl p-3 border border-slate-700">
+                        <span id="api-endpoint-display" class="text-[11px] font-mono text-indigo-300 truncate pr-2"></span>
+                        <button id="btn-copy-api-endpoint" class="bg-slate-800 px-3 py-2 rounded-lg text-indigo-400 text-xs font-bold hover:bg-slate-700 shrink-0">
+                            <i class="fa-solid fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="glass-panel p-5">
+                    <h3 class="text-xs font-bold text-indigo-400 uppercase mb-2"><i class="fa-solid fa-circle-info mr-1.5"></i> JSON Response Format</h3>
+                    <pre class="bg-slate-900 border border-slate-700 rounded-xl p-3 text-[11px] font-mono text-slate-300 overflow-x-auto">{"status":"success","shortenedUrl":"https://t.me/Teleziplink_bot/..."}</pre>
+                </div>
+            </div>
+
             <!-- PAGE: REFER -->
             <div id="page-refer" class="page-content hidden mx-4 mb-6 fade-in">
                 <div class="glass-panel p-6 text-center mb-6 relative overflow-hidden">
                     <div class="absolute inset-0 bg-gradient-to-b from-indigo-500/10 to-transparent pointer-events-none"></div>
-                    <div class="w-20 h-20 rounded-full bg-slate-800 border border-indigo-500/30 mx-auto flex items-center justify-center mb-4 text-3xl text-indigo-400 relative z-10 shadow-lg shadow-indigo-500/20"><i class="fa-solid fa-users"></i></div>
+                    <div class="w-20 h-20 rounded-full bg-slate-800 border border-indigo-500/30 mx-auto flex items-center justify-center mb-4 text-3xl text-indigo-400 relative z-10 shadow-lg shadow-indigo-500/20">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
                     <h2 class="text-2xl font-bold text-white mb-2">Invite Friends</h2>
                     <p class="text-sm text-slate-300 mb-6">Earn a lifetime <span class="text-emerald-400 font-bold bg-emerald-500/10 px-2 rounded" id="refer-commission">10%</span> commission from your friends' earnings!</p>
                     <div class="bg-slate-900 rounded-xl p-2 flex items-center justify-between border border-slate-700">
@@ -140,7 +251,7 @@
                         <button id="btn-copy-referral" class="primary-gradient text-white px-5 py-2.5 rounded-lg text-sm font-bold shadow-lg active:scale-95 transition-transform">Copy</button>
                     </div>
                 </div>
-                
+
                 <div class="grid grid-cols-2 gap-4 mb-6">
                     <div class="glass-panel p-5 text-center">
                         <div class="text-slate-400 text-xs mb-2 uppercase font-semibold">Total Referrals</div>
@@ -161,7 +272,7 @@
             <!-- PAGE: WALLET & WITHDRAWALS -->
             <div id="page-wallet" class="page-content hidden mx-4 mb-6 fade-in">
                 <h2 class="text-xl font-bold mb-4 text-white"><i class="fa-solid fa-wallet text-emerald-400 mr-2"></i> My Wallet</h2>
-                
+
                 <div class="glass-panel p-8 mb-6 text-center border border-emerald-500/30 bg-gradient-to-br from-emerald-900/20 to-transparent relative overflow-hidden">
                     <i class="fa-solid fa-coins absolute -right-6 -bottom-6 text-8xl text-emerald-500/10"></i>
                     <div class="text-sm text-emerald-200 mb-2 font-medium">Available Balance</div>
@@ -171,7 +282,7 @@
 
                 <div class="glass-panel p-6 mb-6 border border-slate-700">
                     <h3 class="font-bold text-sm text-white mb-4 uppercase tracking-wider border-b border-slate-700 pb-2">Request Payout</h3>
-                    
+
                     <div class="mb-4">
                         <label class="block text-xs font-bold text-slate-400 mb-2">Select Payment Method</label>
                         <select id="withdraw-method" class="w-full bg-slate-900 border border-slate-700 text-white rounded-lg p-3 text-sm focus:outline-none focus:border-indigo-500">
@@ -210,26 +321,15 @@
                 </div>
 
                 <div class="glass-panel p-2 mb-4 shadow-lg">
-                    <h3 class="text-xs font-bold text-slate-400 px-4 pt-4 pb-2 uppercase tracking-wider">Developer Tools</h3>
-                    <button onclick="switchPage('page-api')" class="w-full flex items-center justify-between p-4 hover:bg-slate-800/50 rounded-xl transition text-left">
-                        <div class="flex items-center">
-                            <i class="fa-solid fa-code w-8 text-indigo-400 text-lg text-center"></i>
-                            <span class="font-medium text-sm text-slate-200 ml-2">Developers API</span>
-                        </div>
-                        <i class="fa-solid fa-chevron-right text-xs text-slate-500"></i>
-                    </button>
-                </div>
-
-                <div class="glass-panel p-2 mb-4 shadow-lg">
                     <h3 class="text-xs font-bold text-slate-400 px-4 pt-4 pb-2 uppercase tracking-wider">Social Links</h3>
-                    
+
                     <a id="link-tg" href="#" target="_blank" class="hidden items-center justify-between p-4 hover:bg-slate-800/50 rounded-xl transition">
                         <div class="flex items-center"><i class="fa-brands fa-telegram w-8 text-blue-400 text-2xl text-center"></i><span class="font-medium text-sm text-slate-200 ml-2">Official Channel</span></div>
                         <i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-500"></i>
                     </a>
-                    
+
                     <div id="div-line-yt" class="hidden h-px bg-slate-700/50 mx-4"></div>
-                    
+
                     <a id="link-yt" href="#" target="_blank" class="hidden items-center justify-between p-4 hover:bg-slate-800/50 rounded-xl transition">
                         <div class="flex items-center"><i class="fa-brands fa-youtube w-8 text-red-500 text-2xl text-center"></i><span class="font-medium text-sm text-slate-200 ml-2">YouTube Channel</span></div>
                         <i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-500"></i>
@@ -248,148 +348,211 @@
                     </a>
                 </div>
 
-                <div class="text-center text-[10px] text-slate-500 mt-8 mb-2">Developed & Maintained by <span class="font-bold text-indigo-400">WebApp Sikho</span></div>
-            </div>
-
-            <!-- PAGE: DEVELOPERS API -->
-            <div id="page-api" class="page-content hidden mx-4 mb-6 fade-in">
-                <div class="flex justify-between items-center mb-5">
-                    <h2 class="text-xl font-bold text-white flex items-center">
-                        <i class="fa-solid fa-code text-indigo-400 mr-2.5"></i> Developers API
-                    </h2>
-                    <button onclick="switchPage('page-profile')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold px-3.5 py-2 rounded-lg transition flex items-center">
-                        <i class="fa-solid fa-arrow-left mr-1.5"></i> Back
-                    </button>
-                </div>
-
-                <div class="glass-panel p-5 mb-5">
-                    <div class="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-3">YOUR API TOKEN:</div>
-                    <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-2 flex items-center justify-between">
-                        <span id="api-token-display" class="text-xs font-mono text-emerald-400 truncate px-2.5 w-[72%]">Generating...</span>
-                        <button id="btn-copy-api-token" class="primary-gradient text-white px-4 py-2 rounded-lg text-xs font-bold shadow-lg active:scale-95 transition-transform">Copy</button>
-                    </div>
-                </div>
-
-                <div class="glass-panel p-5">
-                    <h3 class="font-bold text-sm text-white mb-4 pb-3 border-b border-slate-700/60 flex items-center">
-                        <i class="fa-solid fa-book text-indigo-400 mr-2"></i> How to Use Developers API Tool
-                    </h3>
-                    <p class="text-xs text-slate-300 mb-4 leading-relaxed">Send a GET request with your API token and destination URL:</p>
-                    <div class="text-xs font-bold text-indigo-400 mb-2">JSON Request URL:</div>
-                    <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-3 flex items-start justify-between gap-2">
-                        <span id="api-example-url" class="text-[11px] font-mono text-slate-200 break-all leading-relaxed">Loading...</span>
-                        <button id="btn-copy-api-url" class="bg-slate-800 hover:bg-slate-700 text-indigo-400 p-2 rounded-lg shrink-0 transition">
-                            <i class="fa-regular fa-copy"></i>
-                        </button>
-                    </div>
+                <div class="text-center text-[10px] text-slate-500 mt-8 mb-2">
+                    <span class="font-bold text-indigo-400">Telezip</span> &bull; Telegram Link Shortener
                 </div>
             </div>
         </div>
 
         <!-- BOTTOM NAVIGATION -->
         <nav class="fixed bottom-0 left-0 w-full bg-[#0f172a]/95 backdrop-blur-xl border-t border-slate-800 z-40 pb-safe">
-            <div class="flex justify-between items-end px-2 pt-2 pb-3">
-                <button class="nav-btn nav-item active flex flex-col items-center w-1/5" data-target="page-home"><div class="nav-icon w-10 h-10 rounded-xl flex items-center justify-center text-lg mb-1"><i class="fa-solid fa-house"></i></div><span class="text-[10px] font-medium tracking-wide">Home</span></button>
-                <button class="nav-btn nav-item flex flex-col items-center w-1/5" data-target="page-links"><div class="nav-icon w-10 h-10 rounded-xl flex items-center justify-center text-lg mb-1"><i class="fa-solid fa-link"></i></div><span class="text-[10px] font-medium tracking-wide">Links</span></button>
-                <button class="nav-btn nav-item flex flex-col items-center w-1/5" data-target="page-refer"><div class="nav-icon w-10 h-10 rounded-xl flex items-center justify-center text-lg mb-1"><i class="fa-solid fa-users"></i></div><span class="text-[10px] font-medium tracking-wide">Refer</span></button>
-                <button class="nav-btn nav-item flex flex-col items-center w-1/5" data-target="page-wallet"><div class="nav-icon w-10 h-10 rounded-xl flex items-center justify-center text-lg mb-1"><i class="fa-solid fa-wallet"></i></div><span class="text-[10px] font-medium tracking-wide">Wallet</span></button>
-                <button class="nav-btn nav-item flex flex-col items-center w-1/5" data-target="page-profile"><div class="nav-icon w-10 h-10 rounded-xl flex items-center justify-center text-lg mb-1"><i class="fa-solid fa-user"></i></div><span class="text-[10px] font-medium tracking-wide">Profile</span></button>
+            <div class="flex justify-between items-end px-1 pt-2 pb-3">
+                <button class="nav-btn nav-item active flex flex-col items-center w-1/6" data-target="page-home">
+                    <div class="nav-icon w-9 h-9 rounded-xl flex items-center justify-center text-base mb-1"><i class="fa-solid fa-house"></i></div>
+                    <span class="text-[10px] font-medium tracking-wide">Home</span>
+                </button>
+                <button class="nav-btn nav-item flex flex-col items-center w-1/6" data-target="page-links">
+                    <div class="nav-icon w-9 h-9 rounded-xl flex items-center justify-center text-base mb-1"><i class="fa-solid fa-link"></i></div>
+                    <span class="text-[10px] font-medium tracking-wide">Links</span>
+                </button>
+                <button class="nav-btn nav-item flex flex-col items-center w-1/6" data-target="page-api">
+                    <div class="nav-icon w-9 h-9 rounded-xl flex items-center justify-center text-base mb-1"><i class="fa-solid fa-code"></i></div>
+                    <span class="text-[10px] font-medium tracking-wide">API</span>
+                </button>
+                <button class="nav-btn nav-item flex flex-col items-center w-1/6" data-target="page-refer">
+                    <div class="nav-icon w-9 h-9 rounded-xl flex items-center justify-center text-base mb-1"><i class="fa-solid fa-users"></i></div>
+                    <span class="text-[10px] font-medium tracking-wide">Refer</span>
+                </button>
+                <button class="nav-btn nav-item flex flex-col items-center w-1/6" data-target="page-wallet">
+                    <div class="nav-icon w-9 h-9 rounded-xl flex items-center justify-center text-base mb-1"><i class="fa-solid fa-wallet"></i></div>
+                    <span class="text-[10px] font-medium tracking-wide">Wallet</span>
+                </button>
+                <button class="nav-btn nav-item flex flex-col items-center w-1/6" data-target="page-profile">
+                    <div class="nav-icon w-9 h-9 rounded-xl flex items-center justify-center text-base mb-1"><i class="fa-solid fa-user"></i></div>
+                    <span class="text-[10px] font-medium tracking-wide">Profile</span>
+                </button>
             </div>
         </nav>
     </div>
 
-    <!-- ADVANCED AD VIEWING UI (UNLOCK SCREEN ONLY) -->
-    <div id="ui-ad-viewer" class="hidden unlock-bg min-h-screen flex flex-col items-center justify-center p-6 z-50">
-        <div class="glass-panel w-full max-w-sm p-8 text-center shadow-2xl relative overflow-hidden">
-            <div id="ad-blocker-warning" class="hidden bg-red-900/50 border border-red-500 rounded-lg p-4 mb-4">
-                <i class="fa-solid fa-ban text-3xl text-red-500 mb-2"></i><h3 class="text-red-400 font-bold text-sm mb-1">Ad Blocker Detected!</h3><p class="text-xs text-white">Disable Ad Blocker to unlock.</p>
+    <!-- UNLOCK / AD VIEWING UI -->
+    <div id="ui-ad-viewer" class="hidden fixed inset-0 unlock-bg flex flex-col items-center justify-center p-6 z-50">
+        <div class="unlock-card w-full max-w-sm px-7 py-10 text-center relative overflow-hidden">
+            <div id="ad-blocker-warning" class="hidden bg-red-900/50 border border-red-500 rounded-xl p-4 mb-5">
+                <i class="fa-solid fa-ban text-3xl text-red-500 mb-2"></i>
+                <h3 class="text-red-400 font-bold text-sm mb-1">Ad Blocker Detected!</h3>
+                <p class="text-xs text-white">Disable Ad Blocker to continue.</p>
             </div>
-            <div id="ad-step-badge" class="bg-cyan-500/10 text-cyan-300 text-xs font-bold px-4 py-1.5 rounded-full mb-6 inline-block border border-cyan-500/30">Step 1 of 2</div>
-            <div id="ad-timer-container" class="w-24 h-24 mx-auto rounded-full bg-slate-900/90 border-4 border-slate-700/80 flex items-center justify-center mb-6 relative shadow-inner">
-                <div class="absolute inset-0 rounded-full border-4 border-transparent ad-timer-circle hidden" id="ad-loader-ring"></div>
+
+            <div id="ad-step-badge" class="bg-indigo-500/20 text-cyan-300 text-xs font-bold px-4 py-1.5 rounded-full mb-7 inline-block border border-indigo-400/35 tracking-wide">
+                Step 1 of 3
+            </div>
+
+            <div id="ad-timer-container" class="w-28 h-28 mx-auto rounded-full bg-slate-950/60 border-[3px] border-slate-700/80 flex items-center justify-center mb-7 relative shadow-inner">
+                <div class="absolute inset-0 rounded-full border-[3px] border-transparent ad-timer-circle hidden" id="ad-loader-ring"></div>
                 <span id="ad-timer-text" class="text-3xl font-bold text-white">5</span>
             </div>
-            <h2 class="text-2xl font-bold mb-5 text-white" id="ad-step-title">Please Wait...</h2>
-            <button id="btn-watch-ad" disabled class="w-full bg-slate-800 text-slate-500 font-bold py-4 rounded-xl transition-all flex justify-center items-center shadow-lg"><span>Wait for Timer...</span></button>
-            <button id="btn-get-link" class="hidden w-full success-gradient text-white font-bold py-4 rounded-xl text-lg shadow-lg shadow-emerald-500/30"><i class="fa-solid fa-arrow-up-right-from-square mr-2"></i> GET LINK</button>
+
+            <h2 class="text-3xl font-bold mb-6 text-white tracking-tight" id="ad-step-title">Please Wait...</h2>
+
+            <button id="btn-watch-ad" disabled class="w-full bg-slate-800 text-slate-400 font-bold py-4 rounded-2xl transition-all flex justify-center items-center text-base">
+                <span>Wait for Timer...</span>
+            </button>
+
+            <button id="btn-get-link" class="hidden w-full success-gradient text-white font-bold py-4 rounded-2xl text-lg shadow-lg shadow-emerald-500/30 active:scale-95 transition-transform">
+                <i class="fa-solid fa-arrow-up-right-from-square mr-2"></i> GET LINK
+            </button>
         </div>
     </div>
 
     <script>
+        // --- API CONFIGURATION ---
         const SUPABASE_URL = 'https://njajimfxgeeqottqtfps.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_aGZqNobBml9W8fp6EJF-2w_ccn2kuCD';
         const VERCEL_API_URL = `${window.location.origin}/api`;
+
         const BOT_USERNAME = 'Teleziplink_bot';
         const APP_SHORT_NAME = 'httpsteleziplinkninevercel';
 
-        const tg = window.Telegram?.WebApp || null;
-        try {
-            if (tg) {
-                tg.expand();
-                tg.setHeaderColor('#0f172a');
-            }
-        } catch (e) {}
+        const tg = window.Telegram?.WebApp || {};
+        try { if (typeof tg.expand === 'function') tg.expand(); } catch (e) {}
+        try { if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor('#0f172a'); } catch (e) {}
 
         let dbClient = null;
         let currentUserData = null;
-        let adminSettings = { cpm: 2, ad_time: 5, ads_per_link: 2, refer_percent: 10, min_withdraw: 5.0, maintenance_mode: false, payment_methods: "UPI" };
+        let listenersBound = false;
+        let adTimerInterval = null;
         let currentAdStep = 1;
-        let totalAdsRequired = 2;
-        window.invalidClickReason = null;
-        window.adTimerInterval = null;
-
-        function showLoadError(msg) {
-            const textEl = document.getElementById('loading-text');
-            const retryEl = document.getElementById('btn-retry-load');
-            if (textEl) textEl.innerText = msg;
-            if (retryEl) retryEl.classList.remove('hidden');
-        }
-
-        window.onerror = function (msg) {
-            showLoadError("Error: " + msg);
+        let totalAdsRequired = 3;
+        let adminSettings = {
+            cpm: 2,
+            ad_timer: 5,
+            ad_time: 5,
+            ads_per_link: 3,
+            refer_percent: 10,
+            min_withdraw: 5.0,
+            maintenance_mode: false,
+            payment_methods: 'UPI'
         };
+        window.invalidClickReason = null;
 
-        function safeAlert(msg) { try { tg?.showAlert ? tg.showAlert(msg) : alert(msg); } catch(e) { alert(msg); } }
+        function closeMiniApp() {
+            try { tg.close(); } catch (e) {}
+        }
+
+        function safeAlert(msg) {
+            try {
+                if (typeof tg.showAlert === 'function') tg.showAlert(msg);
+                else alert(msg);
+            } catch (e) {
+                alert(msg);
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
         function copyText(text) {
-            const el = document.createElement('textarea'); el.value = text; document.body.appendChild(el); el.select();
-            try { document.execCommand('copy'); safeAlert("Copied to clipboard!"); } catch (e) {} document.body.removeChild(el);
+            if (!text) return;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text)
+                    .then(() => safeAlert('Copied to clipboard!'))
+                    .catch(() => fallbackCopy(text));
+            } else {
+                fallbackCopy(text);
+            }
         }
 
-        function generateApiToken() {
-            const chars = '0123456789abcdef';
-            let token = 'tz_';
-            for (let i = 0; i < 32; i++) token += chars[Math.floor(Math.random() * chars.length)];
-            return token;
-        }
-
-        function switchPage(pageId) {
-            document.querySelectorAll('.page-content').forEach(el => el.classList.add('hidden'));
-            document.getElementById(pageId)?.classList.remove('hidden');
-            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-            const navTarget = pageId === 'page-api' ? 'page-profile' : pageId;
-            document.querySelector(`.nav-btn[data-target="${navTarget}"]`)?.classList.add('active');
-            
-            if(pageId === 'page-links') loadLinks();
-            if(pageId === 'page-home') generateDateReport();
-            if(pageId === 'page-refer') fetchReferralDetails();
-            if(pageId === 'page-wallet') loadWithdrawalHistory();
+        function fallbackCopy(text) {
+            const el = document.createElement('textarea');
+            el.value = text;
+            el.style.position = 'fixed';
+            el.style.opacity = '0';
+            document.body.appendChild(el);
+            el.select();
+            try {
+                document.execCommand('copy');
+                safeAlert('Copied to clipboard!');
+            } catch (e) {}
+            document.body.removeChild(el);
         }
 
         function withTimeout(promise, ms = 12000) {
             return Promise.race([
                 promise,
-                new Promise((_, reject) => setTimeout(() => reject(new Error("Server connection timed out. Tap Retry.")), ms))
+                new Promise((_, reject) => setTimeout(() => reject(new Error('Connection timed out. Please retry.')), ms))
             ]);
+        }
+
+        function showLoadError(message) {
+            document.getElementById('loading-text').innerText = 'Could not load Telezip';
+            const errEl = document.getElementById('loading-error');
+            errEl.innerText = message || 'Network error. Please try again.';
+            errEl.classList.remove('hidden');
+            document.getElementById('btn-retry-load').classList.remove('hidden');
+        }
+
+        function retryInit() {
+            document.getElementById('loading-error').classList.add('hidden');
+            document.getElementById('btn-retry-load').classList.add('hidden');
+            document.getElementById('loading-text').innerText = 'Connecting to servers...';
+            initApp();
+        }
+
+        function generateApiToken() {
+            const bytes = new Uint8Array(16);
+            if (window.crypto && window.crypto.getRandomValues) {
+                window.crypto.getRandomValues(bytes);
+            } else {
+                for (let i = 0; i < 16; i++) bytes[i] = Math.floor(Math.random() * 256);
+            }
+            return 'tz_' + Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        function switchPage(pageId) {
+            document.querySelectorAll('.page-content').forEach(el => el.classList.add('hidden'));
+            const page = document.getElementById(pageId);
+            if (page) page.classList.remove('hidden');
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            const btn = document.querySelector(`.nav-btn[data-target="${pageId}"]`);
+            if (btn) btn.classList.add('active');
+
+            if (pageId === 'page-links') loadLinks();
+            if (pageId === 'page-home') generateDateReport();
+            if (pageId === 'page-refer') fetchReferralDetails();
+            if (pageId === 'page-wallet') loadWithdrawalHistory();
+            if (pageId === 'page-api') loadApiPage();
+        }
+
+        function initSupabase() {
+            if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+                throw new Error('Failed to load database SDK.');
+            }
+            if (!dbClient) {
+                dbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+            }
         }
 
         async function initApp() {
             try {
-                if (!window.supabase) {
-                    throw new Error("Database SDK failed to load. Check internet and tap Retry.");
-                }
-                dbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-                await withTimeout(loadAdminSettings());
+                initSupabase();
+                await withTimeout(loadAdminSettings(), 12000);
 
                 if (adminSettings.maintenance_mode) {
                     document.getElementById('ui-loading').classList.add('hidden');
@@ -397,97 +560,118 @@
                     return;
                 }
 
-                let startParam = tg?.initDataUnsafe?.start_param || new URLSearchParams(window.location.search).get('link');
-                
-                if (tg?.initDataUnsafe?.user) {
-                    const user = tg.initDataUnsafe.user;
-                    let { data: existUser } = await withTimeout(dbClient.from('users').select('*').eq('telegram_id', user.id).single());
-                    if (existUser && existUser.is_blocked) return document.getElementById('loading-title').innerText = "Account Blocked";
+                const startParam = tg.initDataUnsafe?.start_param || new URLSearchParams(window.location.search).get('link');
 
-                    if (!existUser) {
-                        const newApiKey = generateApiToken();
+                if (tg.initDataUnsafe?.user) {
+                    const user = tg.initDataUnsafe.user;
+                    const { data: existUser } = await withTimeout(
+                        dbClient.from('users').select('*').eq('telegram_id', user.id).maybeSingle(),
+                        12000
+                    );
+
+                    if (existUser && existUser.is_blocked) {
+                        document.getElementById('loading-title').innerText = 'Account Blocked';
+                        document.getElementById('loading-text').innerText = 'Contact support for assistance.';
+                        return;
+                    }
+
+                    let activeUser = existUser;
+                    if (!activeUser) {
+                        const newToken = generateApiToken();
                         const { data: insertedUser } = await withTimeout(
-                            dbClient.from('users')
-                                .insert([{ telegram_id: user.id, first_name: user.first_name, username: user.username, api_key: newApiKey }])
-                                .select()
-                                .single()
+                            dbClient
+                                .from('users')
+                                .insert([{ telegram_id: user.id, first_name: user.first_name, username: user.username, api_key: newToken }])
+                                .select('*')
+                                .single(),
+                            12000
                         );
-                        existUser = insertedUser || { telegram_id: user.id, balance: 0, today_earnings: 0, total_clicks: 0, api_key: newApiKey, id: null };
+                        activeUser = insertedUser || { telegram_id: user.id, balance: 0, today_earnings: 0, total_clicks: 0, id: null, api_key: newToken };
 
                         if (startParam && startParam.startsWith('ref_')) {
                             const referrerId = parseInt(startParam.replace('ref_', ''), 10);
                             if (referrerId && referrerId !== user.id) {
-                                await dbClient.from('referrals').insert([{ referrer_tg_id: referrerId, referred_tg_id: user.id, status: 'pending' }]);
                                 try {
+                                    await dbClient.from('referrals').insert([{ referrer_tg_id: referrerId, referred_tg_id: user.id, status: 'pending' }]);
                                     fetch(`${VERCEL_API_URL}/process_referral`, {
-                                        method: 'POST', headers: { 'Content-Type': 'application/json' },
+                                        method: 'POST',
+                                        headers: { 'Content-Type': 'application/json' },
                                         body: JSON.stringify({ referrer_id: referrerId, new_user: user })
-                                    });
-                                } catch(e) {}
+                                    }).catch(() => {});
+                                } catch (e) {}
                             }
                         }
-                    } else if (!existUser.api_key) {
-                        const newApiKey = generateApiToken();
-                        await dbClient.from('users').update({ api_key: newApiKey }).eq('telegram_id', user.id);
-                        existUser.api_key = newApiKey;
+                    } else if (!activeUser.api_key && activeUser.id) {
+                        const newToken = generateApiToken();
+                        try {
+                            await dbClient.from('users').update({ api_key: newToken }).eq('id', activeUser.id);
+                            activeUser.api_key = newToken;
+                        } catch (e) {}
                     }
-                    currentUserData = existUser;
+
+                    currentUserData = activeUser;
                 } else if (!startParam) {
-                    return showLoadError("Open inside Telegram App.");
+                    document.getElementById('loading-text').innerText = 'Open inside Telegram App.';
+                    return;
                 }
 
                 if (startParam && startParam.startsWith('link_')) {
                     window.currentShortId = startParam.replace('link_', '');
-                    await verifyLinkStatus(); 
+                    await verifyLinkStatus();
                     startAdFlow();
                 } else {
                     document.getElementById('ui-loading').classList.add('hidden');
                     document.getElementById('ui-main-app').classList.remove('hidden');
                     setupDashboard();
                 }
-            } catch(e) {
-                showLoadError("Error: " + (e?.message || "Failed to connect."));
+            } catch (e) {
+                showLoadError(e.message || 'Unable to connect.');
             }
         }
 
         async function loadAdminSettings() {
-            const { data } = await dbClient.from('settings').select('*').limit(1).single();
-            if(data) adminSettings = { ...adminSettings, ...data };
-            // Dynamically set total steps based on the admin panel's ads_per_link setting
-            totalAdsRequired = Math.max(1, parseInt(adminSettings.ads_per_link, 10) || 2);
+            const { data } = await dbClient.from('settings').select('*').limit(1).maybeSingle();
+            if (data) adminSettings = { ...adminSettings, ...data };
+            totalAdsRequired = Math.max(1, parseInt(adminSettings.ads_per_link, 10) || 3);
         }
 
         async function verifyLinkStatus() {
             try {
-                const { data: linkData } = await dbClient.from('links').select('id, user_id').eq('short_id', window.currentShortId).single();
-                if(linkData && currentUserData) {
-                    if(linkData.user_id === currentUserData.id) { window.invalidClickReason = "self"; return; }
-                    if(currentUserData.telegram_id) {
-                        const { data: logs } = await dbClient.from('click_logs').select('id').eq('link_id', linkData.id).eq('clicker_tg_id', currentUserData.telegram_id);
-                        if(logs && logs.length > 0) window.invalidClickReason = "duplicate";
+                const { data: linkData } = await dbClient
+                    .from('links')
+                    .select('id, user_id')
+                    .eq('short_id', window.currentShortId)
+                    .maybeSingle();
+
+                if (linkData && currentUserData) {
+                    if (currentUserData.id && linkData.user_id === currentUserData.id) {
+                        window.invalidClickReason = 'self';
+                        return;
+                    }
+                    if (currentUserData.telegram_id) {
+                        const { data: logs } = await dbClient
+                            .from('click_logs')
+                            .select('id')
+                            .eq('link_id', linkData.id)
+                            .eq('clicker_tg_id', currentUserData.telegram_id);
+                        if (logs && logs.length > 0) window.invalidClickReason = 'duplicate';
                     }
                 }
-            } catch(e) {}
+            } catch (e) {}
         }
 
         function setupDashboard() {
             document.getElementById('warning-popup').classList.remove('hidden');
-            
-            const u = tg?.initDataUnsafe?.user;
-            if(u) {
-                document.getElementById('user-greeting').innerText = `Hello, ${u.first_name}!`;
-                document.getElementById('profile-name').innerText = u.first_name;
-                document.getElementById('profile-avatar').innerText = u.first_name.charAt(0);
+
+            const u = tg.initDataUnsafe?.user;
+            if (u) {
+                const firstName = u.first_name || 'User';
+                document.getElementById('user-greeting').innerText = `Hello, ${firstName}!`;
+                document.getElementById('profile-name').innerText = firstName;
+                document.getElementById('profile-avatar').innerText = firstName.charAt(0).toUpperCase();
                 document.getElementById('profile-id').innerText = `ID: ${u.id}`;
                 document.getElementById('referral-link-display').innerText = `https://t.me/${BOT_USERNAME}/${APP_SHORT_NAME}?startapp=ref_${u.id}`;
             }
-
-            const apiKey = currentUserData?.api_key || 'Unavailable';
-            const apiExample = `${VERCEL_API_URL}?api=${apiKey}&url=yourdestinationlink.com&alias=CustomAlias`;
-            document.getElementById('api-token-display').innerText = apiKey;
-            document.getElementById('api-example-url').innerText = apiExample;
-            document.getElementById('btn-copy-api-token').addEventListener('click', () => copyText(apiKey));
-            document.getElementById('btn-copy-api-url').addEventListener('click', () => copyText(apiExample));
 
             document.getElementById('header-balance').innerText = `$${parseFloat(currentUserData?.balance || 0).toFixed(2)}`;
             document.getElementById('wallet-balance-page').innerText = `$${parseFloat(currentUserData?.balance || 0).toFixed(2)}`;
@@ -497,66 +681,153 @@
             document.getElementById('refer-commission').innerText = `${adminSettings.refer_percent || 10}%`;
             document.getElementById('min-withdraw-display').innerText = `$${parseFloat(adminSettings.min_withdraw || 5).toFixed(2)}`;
 
-            if(adminSettings.tg_channel_url) { document.getElementById('link-tg').href = adminSettings.tg_channel_url; document.getElementById('link-tg').classList.remove('hidden'); document.getElementById('link-tg').classList.add('flex'); }
-            if(adminSettings.yt_channel_url) { document.getElementById('link-yt').href = adminSettings.yt_channel_url; document.getElementById('link-yt').classList.remove('hidden'); document.getElementById('link-yt').classList.add('flex'); if(adminSettings.tg_channel_url) document.getElementById('div-line-yt').classList.remove('hidden'); }
-            if(adminSettings.privacy_url) { document.getElementById('link-privacy').href = adminSettings.privacy_url; document.getElementById('link-privacy').classList.remove('hidden'); document.getElementById('link-privacy').classList.add('flex'); }
-            if(adminSettings.terms_url) { document.getElementById('link-terms').href = adminSettings.terms_url; document.getElementById('link-terms').classList.remove('hidden'); document.getElementById('link-terms').classList.add('flex'); }
+            if (adminSettings.tg_channel_url) {
+                const el = document.getElementById('link-tg');
+                el.href = adminSettings.tg_channel_url;
+                el.classList.remove('hidden');
+                el.classList.add('flex');
+            }
+            if (adminSettings.yt_channel_url) {
+                const el = document.getElementById('link-yt');
+                el.href = adminSettings.yt_channel_url;
+                el.classList.remove('hidden');
+                el.classList.add('flex');
+                if (adminSettings.tg_channel_url) document.getElementById('div-line-yt').classList.remove('hidden');
+            }
+            if (adminSettings.privacy_url) {
+                const el = document.getElementById('link-privacy');
+                el.href = adminSettings.privacy_url;
+                el.classList.remove('hidden');
+                el.classList.add('flex');
+            }
+            if (adminSettings.terms_url) {
+                const el = document.getElementById('link-terms');
+                el.href = adminSettings.terms_url;
+                el.classList.remove('hidden');
+                el.classList.add('flex');
+            }
 
-            const methods = (adminSettings.payment_methods || "UPI").split(',');
+            const methods = (adminSettings.payment_methods || 'UPI').split(',');
             const sel = document.getElementById('withdraw-method');
             sel.innerHTML = '<option value="">Choose Method...</option>';
             methods.forEach(m => {
+                const val = m.trim();
+                if (!val) return;
                 const opt = document.createElement('option');
-                opt.value = m.trim(); opt.innerText = m.trim();
+                opt.value = val;
+                opt.innerText = val;
                 sel.appendChild(opt);
             });
 
-            document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', function() { switchPage(this.getAttribute('data-target')); }));
-            
-            document.getElementById('btn-shorten').addEventListener('click', async function() {
-                const url = document.getElementById('long-url-input').value.trim();
-                if (!url.startsWith('http')) return safeAlert("Please enter a valid URL (http/https)"); 
-                this.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i>'; this.disabled = true;
-                try {
-                    const shortId = Math.random().toString(36).substring(2, 8);
-                    await dbClient.from('links').insert([{ original_url: url, short_id: shortId, user_id: currentUserData.id }]);
-                    document.getElementById('short-link-display').innerText = `https://t.me/${BOT_USERNAME}/${APP_SHORT_NAME}?startapp=link_${shortId}`;
-                    document.getElementById('shorten-result').classList.remove('hidden');
-                    document.getElementById('long-url-input').value = '';
-                } catch (e) { safeAlert("Error generating link."); } 
-                finally { this.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i><span>Shorten & Earn</span>'; this.disabled = false; }
-            });
+            if (!listenersBound) {
+                listenersBound = true;
 
-            document.getElementById('btn-copy-link').addEventListener('click', () => copyText(document.getElementById('short-link-display').innerText));
-            document.getElementById('btn-copy-referral').addEventListener('click', () => copyText(document.getElementById('referral-link-display').innerText));
+                document.querySelectorAll('.nav-btn').forEach(btn => {
+                    btn.addEventListener('click', function () {
+                        switchPage(this.getAttribute('data-target'));
+                    });
+                });
 
-            document.getElementById('report-month').value = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}`;
-            document.getElementById('report-month').addEventListener('change', generateDateReport);
-            generateDateReport(); fetchReferralDetails();
+                document.getElementById('btn-shorten').addEventListener('click', async function () {
+                    const url = document.getElementById('long-url-input').value.trim();
+                    if (!url.startsWith('http://') && !url.startsWith('https://')) {
+                        return safeAlert('Please enter a valid URL (http/https)');
+                    }
+                    if (!currentUserData?.id) {
+                        return safeAlert('Account not ready yet. Please reopen the app.');
+                    }
+                    this.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i>';
+                    this.disabled = true;
+                    try {
+                        const shortId = Math.random().toString(36).substring(2, 8);
+                        const { error } = await dbClient
+                            .from('links')
+                            .insert([{ original_url: url, short_id: shortId, user_id: currentUserData.id }]);
+                        if (error) throw error;
+                        document.getElementById('short-link-display').innerText = `https://t.me/${BOT_USERNAME}/${APP_SHORT_NAME}?startapp=link_${shortId}`;
+                        document.getElementById('shorten-result').classList.remove('hidden');
+                        document.getElementById('long-url-input').value = '';
+                    } catch (e) {
+                        safeAlert('Error generating link.');
+                    } finally {
+                        this.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i><span>Shorten & Earn</span>';
+                        this.disabled = false;
+                    }
+                });
+
+                document.getElementById('btn-copy-link').addEventListener('click', () => copyText(document.getElementById('short-link-display').innerText));
+                document.getElementById('btn-copy-referral').addEventListener('click', () => copyText(document.getElementById('referral-link-display').innerText));
+                document.getElementById('btn-copy-api-key').addEventListener('click', () => copyText(document.getElementById('api-key-display').innerText));
+                document.getElementById('btn-copy-api-domain').addEventListener('click', () => copyText(document.getElementById('api-domain-display').innerText));
+                document.getElementById('btn-copy-api-endpoint').addEventListener('click', () => copyText(document.getElementById('api-endpoint-display').innerText));
+                document.getElementById('btn-regen-api-key').addEventListener('click', regenerateApiKey);
+
+                document.getElementById('report-month').value = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}`;
+                document.getElementById('report-month').addEventListener('change', generateDateReport);
+            }
+
+            loadApiPage();
+            generateDateReport();
+            fetchReferralDetails();
         }
 
-        window.submitWithdrawal = async function() {
+        // --- DEVELOPERS API PAGE ---
+        function loadApiPage() {
+            const key = currentUserData?.api_key || 'Not available';
+            const host = window.location.host;
+            const endpoint = `${window.location.origin}/api?api=${key}&url=https://example.com`;
+            document.getElementById('api-key-display').innerText = key;
+            document.getElementById('api-domain-display').innerText = host;
+            document.getElementById('api-endpoint-display').innerText = endpoint;
+        }
+
+        async function regenerateApiKey() {
+            if (!currentUserData?.id) return safeAlert('Account not ready.');
+            const btn = document.getElementById('btn-regen-api-key');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Regenerating...';
+            try {
+                const newToken = generateApiToken();
+                const { error } = await dbClient.from('users').update({ api_key: newToken }).eq('id', currentUserData.id);
+                if (error) throw error;
+                currentUserData.api_key = newToken;
+                loadApiPage();
+                safeAlert('New API token generated!');
+            } catch (e) {
+                safeAlert('Failed to regenerate API token.');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-rotate mr-1.5"></i> Regenerate API Token';
+            }
+        }
+
+        // --- WITHDRAWAL LOGIC ---
+        window.submitWithdrawal = async function () {
             const method = document.getElementById('withdraw-method').value;
             const details = document.getElementById('withdraw-details').value.trim();
             const amount = parseFloat(document.getElementById('withdraw-amount').value);
             const minW = parseFloat(adminSettings.min_withdraw || 5);
-            const bal = parseFloat(currentUserData.balance || 0);
+            const bal = parseFloat(currentUserData?.balance || 0);
 
-            if(!method) return safeAlert("Please select a payment method.");
-            if(!details) return safeAlert("Please enter payment details.");
-            if(!amount || isNaN(amount) || amount < minW) return safeAlert(`Minimum withdrawal is $${minW.toFixed(2)}`);
-            if(amount > bal) return safeAlert("Insufficient balance!");
+            if (!method) return safeAlert('Please select a payment method.');
+            if (!details) return safeAlert('Please enter payment details.');
+            if (!amount || isNaN(amount) || amount < minW) return safeAlert(`Minimum withdrawal is $${minW.toFixed(2)}`);
+            if (amount > bal) return safeAlert('Insufficient balance!');
 
             const btn = document.getElementById('btn-submit-withdraw');
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Processing...</span>'; btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Processing...</span>';
+            btn.disabled = true;
 
             try {
                 const newBal = bal - amount;
                 await dbClient.from('users').update({ balance: newBal }).eq('id', currentUserData.id);
                 await dbClient.from('withdrawals').insert([{
                     user_id: currentUserData.id,
-                    username: tg?.initDataUnsafe?.user?.username || tg?.initDataUnsafe?.user?.first_name || 'User',
-                    amount: amount, method: method, details: details, status: 'pending'
+                    username: tg.initDataUnsafe?.user?.username || tg.initDataUnsafe?.user?.first_name || 'User',
+                    amount: amount,
+                    method: method,
+                    details: details,
+                    status: 'pending'
                 }]);
 
                 currentUserData.balance = newBal;
@@ -564,80 +835,136 @@
                 document.getElementById('wallet-balance-page').innerText = `$${newBal.toFixed(2)}`;
                 document.getElementById('withdraw-amount').value = '';
                 document.getElementById('withdraw-details').value = '';
-                safeAlert("Withdrawal Request Submitted Successfully!");
+                safeAlert('Withdrawal Request Submitted Successfully!');
                 loadWithdrawalHistory();
-            } catch(e) { safeAlert("Error submitting request."); }
-            
-            btn.innerHTML = '<i class="fa-solid fa-money-bill-transfer"></i><span>Submit Request</span>'; btn.disabled = false;
-        }
+            } catch (e) {
+                safeAlert('Error submitting request.');
+            }
+
+            btn.innerHTML = '<i class="fa-solid fa-money-bill-transfer"></i><span>Submit Request</span>';
+            btn.disabled = false;
+        };
 
         async function loadWithdrawalHistory() {
             const list = document.getElementById('withdrawal-history-list');
+            if (!currentUserData?.id) return;
             try {
-                const { data } = await dbClient.from('withdrawals').select('*').eq('user_id', currentUserData.id).order('created_at', { ascending: false });
-                if(!data || data.length === 0) return list.innerHTML = '<div class="glass-panel p-6 text-center text-slate-500 text-xs">No transactions yet.</div>';
-                
+                const { data } = await dbClient
+                    .from('withdrawals')
+                    .select('*')
+                    .eq('user_id', currentUserData.id)
+                    .order('created_at', { ascending: false });
+
+                if (!data || data.length === 0) {
+                    list.innerHTML = '<div class="glass-panel p-6 text-center text-slate-500 text-xs">No transactions yet.</div>';
+                    return;
+                }
+
                 list.innerHTML = '';
                 data.forEach(w => {
                     const dateStr = new Date(w.created_at).toLocaleDateString();
-                    let color = 'text-amber-400'; let icon = 'fa-clock';
-                    if(w.status === 'approved') { color = 'text-emerald-400'; icon = 'fa-check-double'; }
-                    if(w.status === 'rejected') { color = 'text-red-400'; icon = 'fa-xmark'; }
+                    let color = 'text-amber-400';
+                    let icon = 'fa-clock';
+                    if (w.status === 'approved') { color = 'text-emerald-400'; icon = 'fa-check-double'; }
+                    if (w.status === 'rejected') { color = 'text-red-400'; icon = 'fa-xmark'; }
 
                     list.innerHTML += `
                         <div class="glass-panel p-4 flex justify-between items-center mb-3">
                             <div>
-                                <div class="font-bold text-white text-sm mb-1">${w.method}</div>
-                                <div class="text-[10px] text-slate-400">${dateStr}</div>
+                                <div class="font-bold text-white text-sm mb-1">${escapeHtml(w.method)}</div>
+                                <div class="text-[10px] text-slate-400">${escapeHtml(dateStr)}</div>
                             </div>
                             <div class="text-right">
-                                <div class="font-bold text-white mb-1">$${w.amount.toFixed(2)}</div>
-                                <div class="text-[10px] font-bold uppercase ${color}"><i class="fa-solid ${icon} mr-1"></i>${w.status}</div>
+                                <div class="font-bold text-white mb-1">$${Number(w.amount || 0).toFixed(2)}</div>
+                                <div class="text-[10px] font-bold uppercase ${color}"><i class="fa-solid ${icon} mr-1"></i>${escapeHtml(w.status)}</div>
                             </div>
                         </div>`;
                 });
-            } catch(e) {}
+            } catch (e) {}
         }
 
+        // --- FETCH LINKS & REPORT ---
         async function loadLinks() {
             const list = document.getElementById('links-list');
+            if (!currentUserData?.id) return;
             try {
-                const { data } = await dbClient.from('links').select('*').eq('user_id', currentUserData.id).order('created_at', { ascending: false }).limit(20);
-                if (!data || data.length === 0) return list.innerHTML = '<div class="text-center text-slate-500 py-10">No links created yet.</div>';
+                const { data } = await dbClient
+                    .from('links')
+                    .select('*')
+                    .eq('user_id', currentUserData.id)
+                    .order('created_at', { ascending: false })
+                    .limit(20);
+
+                if (!data || data.length === 0) {
+                    list.innerHTML = '<div class="text-center text-slate-500 py-10">No links created yet.</div>';
+                    return;
+                }
+
                 list.innerHTML = '';
                 data.forEach(l => {
                     const shortUrl = `https://t.me/${BOT_USERNAME}/${APP_SHORT_NAME}?startapp=link_${l.short_id}`;
-                    list.innerHTML += `<div class="glass-panel p-4 mb-3"><div class="flex justify-between items-start mb-2"><div class="truncate w-3/4"><span class="text-indigo-400 text-xs block truncate">${shortUrl}</span><span class="text-[10px] text-slate-500 block truncate">${l.original_url}</span></div><button onclick="copyText('${shortUrl}')" class="bg-slate-800 p-2 rounded text-indigo-400 hover:text-white"><i class="fa-solid fa-copy"></i></button></div><div class="flex space-x-4 pt-2 border-t border-slate-700/50 text-xs"><div><i class="fa-solid fa-eye text-slate-400"></i> <span class="text-white font-bold">${l.clicks || 0}</span></div><div><i class="fa-solid fa-coins text-emerald-400"></i> <span class="text-emerald-400 font-bold">$${parseFloat(l.earnings || 0).toFixed(4)}</span></div></div></div>`;
+                    const safeShort = escapeHtml(shortUrl);
+                    const safeOrig = escapeHtml(l.original_url);
+                    list.innerHTML += `
+                        <div class="glass-panel p-4 mb-3">
+                            <div class="flex justify-between items-start mb-2">
+                                <div class="truncate w-3/4">
+                                    <span class="text-indigo-400 text-xs block truncate">${safeShort}</span>
+                                    <span class="text-[10px] text-slate-500 block truncate">${safeOrig}</span>
+                                </div>
+                                <button onclick="copyText('${shortUrl.replace(/'/g, "\\'")}')" class="bg-slate-800 p-2 rounded text-indigo-400 hover:text-white">
+                                    <i class="fa-solid fa-copy"></i>
+                                </button>
+                            </div>
+                            <div class="flex space-x-4 pt-2 border-t border-slate-700/50 text-xs">
+                                <div><i class="fa-solid fa-eye text-slate-400"></i> <span class="text-white font-bold">${l.clicks || 0}</span></div>
+                                <div><i class="fa-solid fa-coins text-emerald-400"></i> <span class="text-emerald-400 font-bold">$${parseFloat(l.earnings || 0).toFixed(4)}</span></div>
+                            </div>
+                        </div>`;
                 });
-            } catch(e) {}
+            } catch (e) {}
         }
 
         async function fetchReferralDetails() {
-            if(!currentUserData?.telegram_id) return;
+            if (!currentUserData?.telegram_id) return;
             const listContainer = document.getElementById('referrals-list');
             try {
-                const { data: refs } = await dbClient.from('referrals').select('*').eq('referrer_tg_id', currentUserData.telegram_id).order('created_at', { ascending: false });
+                const { data: refs } = await dbClient
+                    .from('referrals')
+                    .select('*')
+                    .eq('referrer_tg_id', currentUserData.telegram_id)
+                    .order('created_at', { ascending: false });
+
                 if (!refs || refs.length === 0) {
                     listContainer.innerHTML = '<div class="text-center text-slate-500 py-6 text-sm glass-panel">You have not referred anyone yet.</div>';
-                    document.getElementById('stat-referrals').innerText = 0; return;
+                    document.getElementById('stat-referrals').innerText = 0;
+                    return;
                 }
+
                 const refIds = refs.map(r => r.referred_tg_id);
                 const { data: usersData } = await dbClient.from('users').select('telegram_id, first_name').in('telegram_id', refIds);
-                let userNames = {}; if(usersData) usersData.forEach(u => userNames[u.telegram_id] = u.first_name);
+                const userNames = {};
+                if (usersData) usersData.forEach(u => { userNames[u.telegram_id] = u.first_name; });
 
                 listContainer.innerHTML = '';
                 refs.forEach(ref => {
-                    const uName = userNames[ref.referred_tg_id] || "Unknown User";
-                    listContainer.innerHTML += `<div class="glass-panel p-4 flex justify-between items-center mb-3"><span class="font-bold text-white text-sm"><i class="fa-solid fa-user text-slate-500 mr-2"></i>${uName}</span><span class="bg-amber-500/20 text-amber-400 px-2 py-1 rounded text-[10px] font-bold">Registered</span></div>`;
+                    const uName = escapeHtml(userNames[ref.referred_tg_id] || 'Unknown User');
+                    listContainer.innerHTML += `
+                        <div class="glass-panel p-4 flex justify-between items-center mb-3">
+                            <span class="font-bold text-white text-sm"><i class="fa-solid fa-user text-slate-500 mr-2"></i>${uName}</span>
+                            <span class="bg-amber-500/20 text-amber-400 px-2 py-1 rounded text-[10px] font-bold">Registered</span>
+                        </div>`;
                 });
                 document.getElementById('stat-referrals').innerText = refs.length;
-            } catch (e) { listContainer.innerHTML = '<div class="text-center text-red-400 py-6 text-sm glass-panel">Error loading data.</div>'; }
+            } catch (e) {
+                listContainer.innerHTML = '<div class="text-center text-red-400 py-6 text-sm glass-panel">Error loading data.</div>';
+            }
         }
 
         async function generateDateReport() {
             const listDiv = document.getElementById('earnings-list');
             const monthStr = document.getElementById('report-month').value;
-            if(!monthStr || !currentUserData?.id) return;
+            if (!monthStr || !currentUserData?.id) return;
             listDiv.innerHTML = '<div class="text-center text-slate-500 py-4"><i class="fa-solid fa-circle-notch fa-spin"></i> Fetching...</div>';
 
             const [year, month] = monthStr.split('-');
@@ -646,92 +973,118 @@
 
             try {
                 const { data: links } = await dbClient.from('links').select('id').eq('user_id', currentUserData.id);
-                if(!links || links.length === 0) return listDiv.innerHTML = '<div class="text-center text-slate-500 text-xs py-4">No data found.</div>';
-                
-                const linkIds = links.map(l => l.id);
-                const { data: clicks } = await dbClient.from('click_logs').select('created_at').in('link_id', linkIds).gte('created_at', startDate).lt('created_at', endDate);
-                if(!clicks || clicks.length === 0) return listDiv.innerHTML = '<div class="text-center text-slate-500 text-xs py-4">No earnings this month.</div>';
+                if (!links || links.length === 0) {
+                    listDiv.innerHTML = '<div class="text-center text-slate-500 text-xs py-4">No data found.</div>';
+                    return;
+                }
 
-                let dailyData = {};
+                const linkIds = links.map(l => l.id);
+                const { data: clicks } = await dbClient
+                    .from('click_logs')
+                    .select('created_at')
+                    .in('link_id', linkIds)
+                    .gte('created_at', startDate)
+                    .lt('created_at', endDate);
+
+                if (!clicks || clicks.length === 0) {
+                    listDiv.innerHTML = '<div class="text-center text-slate-500 text-xs py-4">No earnings this month.</div>';
+                    return;
+                }
+
+                const dailyData = {};
+                const perClick = Number(adminSettings.cpm || 0) / 1000;
                 clicks.forEach(c => {
                     const dateStr = new Date(c.created_at).toLocaleDateString();
-                    if(!dailyData[dateStr]) dailyData[dateStr] = 0; dailyData[dateStr] += (adminSettings.cpm / 1000);
+                    if (!dailyData[dateStr]) dailyData[dateStr] = 0;
+                    dailyData[dateStr] += perClick;
                 });
 
                 listDiv.innerHTML = '';
                 for (const [date, earn] of Object.entries(dailyData)) {
-                    listDiv.innerHTML += `<div class="flex justify-between items-center bg-slate-800/50 p-3 rounded-lg border border-slate-700/50"><span class="text-sm text-slate-300"><i class="fa-regular fa-calendar text-indigo-400 mr-2"></i>${date}</span><span class="font-bold text-emerald-400">+$${earn.toFixed(4)}</span></div>`;
+                    listDiv.innerHTML += `
+                        <div class="flex justify-between items-center bg-slate-800/50 p-3 rounded-lg border border-slate-700/50">
+                            <span class="text-sm text-slate-300"><i class="fa-regular fa-calendar text-indigo-400 mr-2"></i>${escapeHtml(date)}</span>
+                            <span class="font-bold text-emerald-400">+$${earn.toFixed(4)}</span>
+                        </div>`;
                 }
-            } catch(e) {}
+            } catch (e) {}
         }
 
-        // AD FLOW LOGIC (USER CLICK ONLY - NO AUTO ADS)
+        // --- UNLOCK / AD FLOW (USER-TRIGGERED ONLY) ---
         function startAdFlow() {
+            currentAdStep = 1;
+            totalAdsRequired = Math.max(1, parseInt(adminSettings.ads_per_link, 10) || 3);
             document.getElementById('ui-loading').classList.add('hidden');
             document.getElementById('ui-ad-viewer').classList.remove('hidden');
-            currentAdStep = 1;
             setupAdStep();
         }
 
         function setupAdStep() {
-            if (window.adTimerInterval) clearInterval(window.adTimerInterval);
+            if (adTimerInterval) {
+                clearInterval(adTimerInterval);
+                adTimerInterval = null;
+            }
 
-            const stepBadge = document.getElementById('ad-step-badge');
-            stepBadge.innerText = `Step ${currentAdStep} of ${totalAdsRequired}`;
-            stepBadge.classList.remove('hidden');
-
-            document.getElementById('ad-step-title').innerText = "Please Wait...";
             document.getElementById('ad-blocker-warning').classList.add('hidden');
+            document.getElementById('ad-step-badge').classList.remove('hidden');
+            document.getElementById('ad-step-badge').innerText = `Step ${currentAdStep} of ${totalAdsRequired}`;
+            document.getElementById('ad-timer-container').classList.remove('hidden');
             document.getElementById('ad-timer-text').classList.remove('hidden');
             document.getElementById('ad-loader-ring').classList.add('hidden');
+            document.getElementById('ad-step-title').innerText = 'Please Wait...';
+            document.getElementById('btn-get-link').classList.add('hidden');
 
-            let timeLeft = parseInt(adminSettings.ad_time || adminSettings.ad_timer, 10) || 5;
+            let timeLeft = Math.max(1, parseInt(adminSettings.ad_timer ?? adminSettings.ad_time, 10) || 5);
             const btn = document.getElementById('btn-watch-ad');
             const timerEl = document.getElementById('ad-timer-text');
 
-            timerEl.innerText = timeLeft;
             btn.classList.remove('hidden');
             btn.disabled = true;
             btn.onclick = null;
-            btn.className = "w-full bg-slate-800 text-slate-500 font-bold py-4 rounded-xl flex justify-center items-center shadow-inner";
-            btn.innerHTML = `Wait ${timeLeft}s...`;
-            
-            window.adTimerInterval = setInterval(() => {
+            btn.className = 'w-full bg-slate-800 text-slate-400 font-bold py-4 rounded-2xl transition-all flex justify-center items-center text-base';
+            btn.innerText = `Wait ${timeLeft}s...`;
+            timerEl.innerText = timeLeft;
+
+            adTimerInterval = setInterval(() => {
                 timeLeft--;
-                timerEl.innerText = timeLeft;
-                btn.innerHTML = `Wait ${timeLeft}s...`;
                 if (timeLeft <= 0) {
-                    clearInterval(window.adTimerInterval);
-                    window.adTimerInterval = null;
-                    checkAdBlocker(btn, timerEl);
+                    clearInterval(adTimerInterval);
+                    adTimerInterval = null;
+                    checkAdReady(btn, timerEl);
+                } else {
+                    timerEl.innerText = timeLeft;
+                    btn.innerText = `Wait ${timeLeft}s...`;
                 }
             }, 1000);
         }
 
-        function checkAdBlocker(btn, timerEl) {
-            if (typeof show_12489174 === 'undefined') {
+        function checkAdReady(btn, timerEl) {
+            if (typeof window.show_12489174 !== 'function') {
                 document.getElementById('ad-blocker-warning').classList.remove('hidden');
-                document.getElementById('ad-step-title').innerText = "Action Required";
+                document.getElementById('ad-step-title').innerText = 'Action Required';
                 btn.classList.add('hidden');
-                timerEl.innerHTML = '<i class="fa-solid fa-ban text-red-500 text-xl"></i>';
-            } else {
-                document.getElementById('ad-step-title').innerText = "Unlock Your Link";
-                timerEl.innerHTML = '<i class="fa-solid fa-play text-cyan-400 text-2xl ml-1"></i>';
-                btn.disabled = false;
-                btn.className = "w-full continue-gradient text-white font-bold py-4 rounded-xl flex justify-center items-center transition-transform active:scale-95";
-                btn.innerHTML = "Continue";
-                btn.onclick = executeAdClick;
+                timerEl.innerHTML = '<i class="fa-solid fa-ban text-red-500 text-3xl"></i>';
+                return;
             }
+            timerEl.innerHTML = '<i class="fa-solid fa-play text-cyan-400 text-3xl ml-1"></i>';
+            document.getElementById('ad-step-title').innerText = 'Please Wait...';
+            btn.disabled = false;
+            btn.className = 'w-full continue-gradient text-white font-bold py-4 rounded-2xl flex justify-center items-center text-lg active:scale-95 transition-transform';
+            btn.innerText = 'Continue';
+            btn.onclick = executeAdClick;
         }
 
         function executeAdClick() {
             const btn = document.getElementById('btn-watch-ad');
             btn.disabled = true;
-            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-2"></i> Loading...`;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> Loading...';
             document.getElementById('ad-loader-ring').classList.remove('hidden');
             document.getElementById('ad-timer-text').classList.add('hidden');
-            if (typeof show_12489174 === 'function') {
-                show_12489174().then(() => { handleAdSuccess(); }).catch(() => { handleAdSuccess(); });
+
+            if (typeof window.show_12489174 === 'function') {
+                window.show_12489174()
+                    .then(() => handleAdSuccess())
+                    .catch(() => handleAdSuccess());
             } else {
                 handleAdSuccess();
             }
@@ -746,50 +1099,69 @@
             }
         }
 
+        function openTargetUrl(rawUrl) {
+            if (!rawUrl) return;
+            let url = rawUrl.trim();
+            if (url.startsWith('http://telegram.me/') || url.startsWith('https://telegram.me/')) {
+                url = url.replace(/^https?:\/\/telegram\.me\//, 'https://t.me/');
+            }
+            if (url.startsWith('http://t.me/')) {
+                url = url.replace(/^http:\/\//, 'https://');
+            }
+            const isTelegramLink = url.startsWith('https://t.me/') || url.startsWith('tg://');
+            try {
+                if (isTelegramLink && typeof tg.openTelegramLink === 'function') {
+                    tg.openTelegramLink(url);
+                } else if (typeof tg.openLink === 'function') {
+                    tg.openLink(url);
+                } else {
+                    window.location.href = url;
+                }
+            } catch (e) {
+                window.location.href = url;
+            }
+        }
+
         async function showFinalLink() {
+            if (adTimerInterval) {
+                clearInterval(adTimerInterval);
+                adTimerInterval = null;
+            }
             document.getElementById('btn-watch-ad').classList.add('hidden');
             document.getElementById('ad-timer-container').classList.add('hidden');
             document.getElementById('ad-step-badge').classList.add('hidden');
-            document.getElementById('ad-step-title').innerText = "Link Unlocked!";
-            
+            document.getElementById('ad-step-title').innerText = 'Link Unlocked!';
+
             const getLinkBtn = document.getElementById('btn-get-link');
             getLinkBtn.classList.remove('hidden');
-            
-            if (window.invalidClickReason === "self") {
-                safeAlert("⚠️ This is your own link! Earnings will not be added.");
-            } else if (window.invalidClickReason === "duplicate") {
+
+            if (window.invalidClickReason === 'self') {
+                safeAlert('⚠️ This is your own link! Earnings will not be added.');
+            } else if (window.invalidClickReason === 'duplicate') {
                 safeAlert("⚠️ You already viewed this link! Earnings won't be duplicated.");
             } else {
-                let clickerId = tg?.initDataUnsafe?.user?.id || 0;
+                const clickerId = tg.initDataUnsafe?.user?.id || 0;
                 try {
                     fetch(`${VERCEL_API_URL}/reward`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ short_id: window.currentShortId, clicker_tg_id: clickerId })
-                    });
-                } catch(e){}
+                    }).catch(() => {});
+                } catch (e) {}
             }
 
-            const { data } = await dbClient.from('links').select('original_url').eq('short_id', window.currentShortId).single();
-            if (data) {
-                getLinkBtn.onclick = () => {
-                    const target = data.original_url;
-                    if (/^https?:\/\/(t\.me|telegram\.me)\//i.test(target) && tg?.openTelegramLink) {
-                        tg.openTelegramLink(target.replace(/^https?:\/\/telegram\.me\//i, 'https://t.me/'));
-                    } else if (tg?.openLink) {
-                        tg.openLink(target);
-                    } else {
-                        window.open(target, '_blank');
-                    }
-                };
+            const { data } = await dbClient
+                .from('links')
+                .select('original_url')
+                .eq('short_id', window.currentShortId)
+                .maybeSingle();
+
+            if (data && data.original_url) {
+                getLinkBtn.onclick = () => openTargetUrl(data.original_url);
             }
         }
 
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', initApp);
-        } else {
-            initApp();
-        }
+        document.addEventListener('DOMContentLoaded', initApp);
     </script>
 </body>
 </html>
