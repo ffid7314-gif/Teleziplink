@@ -7,7 +7,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <script src="https://libtl.com/sdk.js" data-zone="12489174" data-sdk="show_12489174" async></script>
+    <script src="https://sad.adsgram.ai/js/sad.min.js" async></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <style>
@@ -416,13 +416,23 @@
     </div>
 
     <script>
-        // --- API CONFIGURATION ---
+        // --- API & AD CONFIGURATION ---
         const SUPABASE_URL = 'https://njajimfxgeeqottqtfps.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_aGZqNobBml9W8fp6EJF-2w_ccn2kuCD';
         const VERCEL_API_URL = `${window.location.origin}/api`;
 
         const BOT_USERNAME = 'Teleziplink_bot';
         const APP_SHORT_NAME = 'httpsteleziplinkninevercel';
+
+        const ADSGRAM_BLOCK_ID = 'int-67709';
+        let adsgramController = null;
+
+        function getAdsgramController() {
+            if (!adsgramController && window.Adsgram && typeof window.Adsgram.init === 'function') {
+                adsgramController = window.Adsgram.init({ blockId: ADSGRAM_BLOCK_ID });
+            }
+            return adsgramController;
+        }
 
         const tg = window.Telegram?.WebApp || {};
         try { if (typeof tg.expand === 'function') tg.expand(); } catch (e) {}
@@ -1010,12 +1020,13 @@
             } catch (e) {}
         }
 
-        // --- UNLOCK / AD FLOW (USER-TRIGGERED ONLY) ---
+        // --- UNLOCK / AD FLOW (ADSGRAM INTERSTITIAL, USER-TRIGGERED ONLY) ---
         function startAdFlow() {
-            currentAdStep = 3;
-            totalAdsRequired = Math.max(3, parseInt(adminSettings.ads_per_link, 10) || 3);
+            currentAdStep = 1;
+            totalAdsRequired = Math.max(1, parseInt(adminSettings.ads_per_link, 10) || 3);
             document.getElementById('ui-loading').classList.add('hidden');
             document.getElementById('ui-ad-viewer').classList.remove('hidden');
+            getAdsgramController();
             setupAdStep();
         }
 
@@ -1059,7 +1070,7 @@
         }
 
         function checkAdReady(btn, timerEl) {
-            if (typeof window.show_12489174 !== 'function') {
+            if (!getAdsgramController()) {
                 document.getElementById('ad-blocker-warning').classList.remove('hidden');
                 document.getElementById('ad-step-title').innerText = 'Action Required';
                 btn.classList.add('hidden');
@@ -1081,8 +1092,9 @@
             document.getElementById('ad-loader-ring').classList.remove('hidden');
             document.getElementById('ad-timer-text').classList.add('hidden');
 
-            if (typeof window.show_12489174 === 'function') {
-                window.show_12489174()
+            const controller = getAdsgramController();
+            if (controller) {
+                controller.show()
                     .then(() => handleAdSuccess())
                     .catch(() => handleAdSuccess());
             } else {
