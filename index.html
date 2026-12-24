@@ -15,11 +15,13 @@
         body { font-family: 'Poppins', sans-serif; background: #0f172a; color: #f8fafc; padding-bottom: 96px; min-height: 100vh; overflow-x: hidden; -webkit-tap-highlight-color: transparent;}
         .glass-panel { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 1.25rem; box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1); }
         .primary-gradient { background: linear-gradient(135deg, #6366f1 0%, #3b82f6 100%); }
+        .continue-gradient { background: linear-gradient(135deg, #7c3aed 0%, #06b6d4 100%); box-shadow: 0 8px 25px rgba(6, 182, 212, 0.35); }
         .success-gradient { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+        .unlock-bg { background: radial-gradient(circle at 80% 10%, rgba(124, 58, 237, 0.22), transparent 45%), radial-gradient(circle at 20% 90%, rgba(6, 182, 212, 0.18), transparent 45%), #0a0f1d; }
         .nav-item { color: #64748b; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
         .nav-item.active { color: #60a5fa; transform: translateY(-4px); }
         .nav-item.active .nav-icon { background: rgba(96, 165, 250, 0.15); color: #60a5fa; box-shadow: 0 0 15px rgba(96, 165, 250, 0.2); }
-        .ad-timer-circle { border-top-color: #3b82f6; animation: spin 1s linear infinite; }
+        .ad-timer-circle { border-top-color: #22d3ee; animation: spin 1s linear infinite; }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
         ::-webkit-scrollbar { width: 4px; }
         ::-webkit-scrollbar-thumb { background: #475569; border-radius: 10px; }
@@ -297,16 +299,17 @@
     </div>
 
     <!-- ADVANCED AD VIEWING UI (UNLOCK SCREEN ONLY) -->
-    <div id="ui-ad-viewer" class="hidden min-h-screen flex flex-col items-center justify-center p-6 z-50">
+    <div id="ui-ad-viewer" class="hidden unlock-bg min-h-screen flex flex-col items-center justify-center p-6 z-50">
         <div class="glass-panel w-full max-w-sm p-8 text-center shadow-2xl relative overflow-hidden">
             <div id="ad-blocker-warning" class="hidden bg-red-900/50 border border-red-500 rounded-lg p-4 mb-4">
                 <i class="fa-solid fa-ban text-3xl text-red-500 mb-2"></i><h3 class="text-red-400 font-bold text-sm mb-1">Ad Blocker Detected!</h3><p class="text-xs text-white">Disable Ad Blocker to unlock.</p>
             </div>
-            <div id="ad-timer-container" class="w-24 h-24 mx-auto rounded-full bg-slate-900 border-4 border-slate-700 flex items-center justify-center mb-6 relative shadow-inner">
+            <div id="ad-step-badge" class="bg-cyan-500/10 text-cyan-300 text-xs font-bold px-4 py-1.5 rounded-full mb-6 inline-block border border-cyan-500/30">Step 1 of 2</div>
+            <div id="ad-timer-container" class="w-24 h-24 mx-auto rounded-full bg-slate-900/90 border-4 border-slate-700/80 flex items-center justify-center mb-6 relative shadow-inner">
                 <div class="absolute inset-0 rounded-full border-4 border-transparent ad-timer-circle hidden" id="ad-loader-ring"></div>
                 <span id="ad-timer-text" class="text-3xl font-bold text-white">5</span>
             </div>
-            <h2 class="text-2xl font-bold mb-4 text-white" id="ad-step-title">Please Wait...</h2>
+            <h2 class="text-2xl font-bold mb-5 text-white" id="ad-step-title">Please Wait...</h2>
             <button id="btn-watch-ad" disabled class="w-full bg-slate-800 text-slate-500 font-bold py-4 rounded-xl transition-all flex justify-center items-center shadow-lg"><span>Wait for Timer...</span></button>
             <button id="btn-get-link" class="hidden w-full success-gradient text-white font-bold py-4 rounded-xl text-lg shadow-lg shadow-emerald-500/30"><i class="fa-solid fa-arrow-up-right-from-square mr-2"></i> GET LINK</button>
         </div>
@@ -450,7 +453,8 @@
         async function loadAdminSettings() {
             const { data } = await dbClient.from('settings').select('*').limit(1).single();
             if(data) adminSettings = { ...adminSettings, ...data };
-            totalAdsRequired = Math.max(2, parseInt(adminSettings.ads_per_link, 10) || 2);
+            // Dynamically set total steps based on the admin panel's ads_per_link setting
+            totalAdsRequired = Math.max(1, parseInt(adminSettings.ads_per_link, 10) || 2);
         }
 
         async function verifyLinkStatus() {
@@ -665,11 +669,17 @@
         function startAdFlow() {
             document.getElementById('ui-loading').classList.add('hidden');
             document.getElementById('ui-ad-viewer').classList.remove('hidden');
+            currentAdStep = 1;
             setupAdStep();
         }
 
         function setupAdStep() {
             if (window.adTimerInterval) clearInterval(window.adTimerInterval);
+
+            const stepBadge = document.getElementById('ad-step-badge');
+            stepBadge.innerText = `Step ${currentAdStep} of ${totalAdsRequired}`;
+            stepBadge.classList.remove('hidden');
+
             document.getElementById('ad-step-title').innerText = "Please Wait...";
             document.getElementById('ad-blocker-warning').classList.add('hidden');
             document.getElementById('ad-timer-text').classList.remove('hidden');
@@ -706,10 +716,10 @@
                 timerEl.innerHTML = '<i class="fa-solid fa-ban text-red-500 text-xl"></i>';
             } else {
                 document.getElementById('ad-step-title').innerText = "Unlock Your Link";
-                timerEl.innerHTML = '<i class="fa-solid fa-play text-indigo-500"></i>';
+                timerEl.innerHTML = '<i class="fa-solid fa-play text-cyan-400 text-2xl ml-1"></i>';
                 btn.disabled = false;
-                btn.className = "w-full primary-gradient text-white font-bold py-4 rounded-xl flex justify-center items-center shadow-lg shadow-indigo-500/30";
-                btn.innerHTML = "Click to Watch Ad";
+                btn.className = "w-full continue-gradient text-white font-bold py-4 rounded-xl flex justify-center items-center transition-transform active:scale-95";
+                btn.innerHTML = "Continue";
                 btn.onclick = executeAdClick;
             }
         }
@@ -717,7 +727,7 @@
         function executeAdClick() {
             const btn = document.getElementById('btn-watch-ad');
             btn.disabled = true;
-            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-2"></i> Loading Ad...`;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-2"></i> Loading...`;
             document.getElementById('ad-loader-ring').classList.remove('hidden');
             document.getElementById('ad-timer-text').classList.add('hidden');
             if (typeof show_12489174 === 'function') {
@@ -739,6 +749,7 @@
         async function showFinalLink() {
             document.getElementById('btn-watch-ad').classList.add('hidden');
             document.getElementById('ad-timer-container').classList.add('hidden');
+            document.getElementById('ad-step-badge').classList.add('hidden');
             document.getElementById('ad-step-title').innerText = "Link Unlocked!";
             
             const getLinkBtn = document.getElementById('btn-get-link');
