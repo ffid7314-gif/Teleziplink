@@ -424,14 +424,23 @@
         const BOT_USERNAME = 'Teleziplink_bot';
         const APP_SHORT_NAME = 'httpsteleziplinkninevercel';
 
-        const ADSGRAM_BLOCK_ID = 'int-67709';
-        let adsgramController = null;
+        const ADSGRAM_REWARDED_ID = '67711';
+        const ADSGRAM_INTERSTITIAL_ID = 'int-67709';
+        const adsgramControllers = {};
 
-        function getAdsgramController() {
-            if (!adsgramController && window.Adsgram && typeof window.Adsgram.init === 'function') {
-                adsgramController = window.Adsgram.init({ blockId: ADSGRAM_BLOCK_ID });
+        function getAdsgramController(blockId) {
+            if (!window.Adsgram || typeof window.Adsgram.init !== 'function') return null;
+            if (!adsgramControllers[blockId]) {
+                adsgramControllers[blockId] = window.Adsgram.init({ blockId });
             }
-            return adsgramController;
+            return adsgramControllers[blockId];
+        }
+
+        function getAdOrderForStep(step) {
+            // Alternate primary ad block across steps to reduce no-fills
+            return step % 2 === 1
+                ? [ADSGRAM_REWARDED_ID, ADSGRAM_INTERSTITIAL_ID]
+                : [ADSGRAM_INTERSTITIAL_ID, ADSGRAM_REWARDED_ID];
         }
 
         const tg = window.Telegram?.WebApp || {};
@@ -1020,13 +1029,14 @@
             } catch (e) {}
         }
 
-        // --- UNLOCK / AD FLOW (ADSGRAM INTERSTITIAL, USER-TRIGGERED ONLY) ---
+        // --- UNLOCK / AD FLOW (ADSGRAM REWARDED + INTERSTITIAL, USER-TRIGGERED ONLY) ---
         function startAdFlow() {
             currentAdStep = 1;
             totalAdsRequired = Math.max(3, parseInt(adminSettings.ads_per_link, 10) || 3);
             document.getElementById('ui-loading').classList.add('hidden');
             document.getElementById('ui-ad-viewer').classList.remove('hidden');
-            getAdsgramController();
+            getAdsgramController(ADSGRAM_REWARDED_ID);
+            getAdsgramController(ADSGRAM_INTERSTITIAL_ID);
             setupAdStep();
         }
 
@@ -1070,7 +1080,7 @@
         }
 
         function checkAdReady(btn, timerEl) {
-            if (!getAdsgramController()) {
+            if (!getAdsgramController(ADSGRAM_REWARDED_ID) && !getAdsgramController(ADSGRAM_INTERSTITIAL_ID)) {
                 document.getElementById('ad-blocker-warning').classList.remove('hidden');
                 document.getElementById('ad-step-title').innerText = 'Action Required';
                 btn.classList.add('hidden');
@@ -1085,21 +1095,37 @@
             btn.onclick = executeAdClick;
         }
 
-        function executeAdClick() {
+        async function executeAdClick() {
             const btn = document.getElementById('btn-watch-ad');
             btn.disabled = true;
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> Loading...';
             document.getElementById('ad-loader-ring').classList.remove('hidden');
             document.getElementById('ad-timer-text').classList.add('hidden');
 
-            const controller = getAdsgramController();
-            if (controller) {
-                controller.show()
-                    .then(() => handleAdSuccess())
-                    .catch(() => handleAdSuccess());
-            } else {
-                handleAdSuccess();
+            const [primaryId, fallbackId] = getAdOrderForStep(currentAdStep);
+            const primary = getAdsgramController(primaryId);
+
+            if (primary) {
+                try {
+                    await primary.show();
+                    return handleAdSuccess();
+                } catch (err) {
+                    // Only fall back on actual load/no-fill errors, not manual early close
+                    if (!err || err.error === true) {
+                        const fallback = getAdsgramController(fallbackId);
+                        if (fallback) {
+                            try { await fallback.show(); } catch (e) {}
+                        }
+                    }
+                    return handleAdSuccess();
+                }
             }
+
+            const fallback = getAdsgramController(fallbackId);
+            if (fallback) {
+                try { await fallback.show(); } catch (e) {}
+            }
+            handleAdSuccess();
         }
 
         function handleAdSuccess() {
