@@ -386,39 +386,47 @@
     </div>
 
     <!-- UNLOCK / AD VIEWING UI -->
-    <div id="ui-ad-viewer" class="hidden fixed inset-0 unlock-bg flex flex-col items-center justify-center p-4 overflow-y-auto z-50">
-        <!-- TOP ADSTERRA 320x50 BANNER -->
-        <div id="adsterra-banner-top" class="w-[320px] min-h-[50px] max-w-full mb-5 flex items-center justify-center overflow-hidden rounded-lg"></div>
-
-        <div class="unlock-card w-full max-w-sm px-7 py-10 text-center relative overflow-hidden">
-            <div id="ad-blocker-warning" class="hidden bg-red-900/50 border border-red-500 rounded-xl p-4 mb-5">
-                <i class="fa-solid fa-ban text-3xl text-red-500 mb-2"></i>
-                <h3 class="text-red-400 font-bold text-sm mb-1">Ad Blocker Detected!</h3>
-                <p class="text-xs text-white">Disable Ad Blocker to continue.</p>
+    <div id="ui-ad-viewer" class="hidden fixed inset-0 unlock-bg flex flex-col items-center p-4 overflow-y-auto z-50">
+        <div class="w-full max-w-sm flex flex-col items-center my-auto py-2">
+            <!-- TWO TOP ADSTERRA 320x50 BANNERS -->
+            <div class="flex flex-col items-center gap-2.5 mb-4 w-full">
+                <div id="adsterra-banner-top-1" class="w-[320px] min-h-[50px] max-w-full flex items-center justify-center overflow-hidden rounded-lg"></div>
+                <div id="adsterra-banner-top-2" class="w-[320px] min-h-[50px] max-w-full flex items-center justify-center overflow-hidden rounded-lg"></div>
             </div>
 
-            <div id="ad-step-badge" class="bg-indigo-500/20 text-cyan-300 text-xs font-bold px-4 py-1.5 rounded-full mb-7 inline-block border border-indigo-400/35 tracking-wide">
-                Step 1 of 3
+            <div class="unlock-card w-full px-7 py-8 text-center relative overflow-hidden">
+                <div id="ad-blocker-warning" class="hidden bg-red-900/50 border border-red-500 rounded-xl p-4 mb-5">
+                    <i class="fa-solid fa-ban text-3xl text-red-500 mb-2"></i>
+                    <h3 class="text-red-400 font-bold text-sm mb-1">Ad Blocker Detected!</h3>
+                    <p class="text-xs text-white">Disable Ad Blocker to continue.</p>
+                </div>
+
+                <div id="ad-step-badge" class="bg-indigo-500/20 text-cyan-300 text-xs font-bold px-4 py-1.5 rounded-full mb-6 inline-block border border-indigo-400/35 tracking-wide">
+                    Step 1 of 3
+                </div>
+
+                <div id="ad-timer-container" class="w-28 h-28 mx-auto rounded-full bg-slate-950/60 border-[3px] border-slate-700/80 flex items-center justify-center mb-6 relative shadow-inner">
+                    <div class="absolute inset-0 rounded-full border-[3px] border-transparent ad-timer-circle hidden" id="ad-loader-ring"></div>
+                    <span id="ad-timer-text" class="text-3xl font-bold text-white">5</span>
+                </div>
+
+                <h2 class="text-3xl font-bold mb-6 text-white tracking-tight" id="ad-step-title">Please Wait...</h2>
+
+                <button id="btn-watch-ad" disabled class="w-full bg-slate-800 text-slate-400 font-bold py-4 rounded-2xl transition-all flex justify-center items-center text-base">
+                    <span>Wait for Timer...</span>
+                </button>
+
+                <button id="btn-get-link" class="hidden w-full success-gradient text-white font-bold py-4 rounded-2xl text-lg shadow-lg shadow-emerald-500/30 active:scale-95 transition-transform">
+                    <i class="fa-solid fa-arrow-up-right-from-square mr-2"></i> GET LINK
+                </button>
             </div>
 
-            <div id="ad-timer-container" class="w-28 h-28 mx-auto rounded-full bg-slate-950/60 border-[3px] border-slate-700/80 flex items-center justify-center mb-7 relative shadow-inner">
-                <div class="absolute inset-0 rounded-full border-[3px] border-transparent ad-timer-circle hidden" id="ad-loader-ring"></div>
-                <span id="ad-timer-text" class="text-3xl font-bold text-white">5</span>
+            <!-- TWO BOTTOM ADSTERRA 320x50 BANNERS -->
+            <div class="flex flex-col items-center gap-2.5 mt-4 w-full">
+                <div id="adsterra-banner-bottom-1" class="w-[320px] min-h-[50px] max-w-full flex items-center justify-center overflow-hidden rounded-lg"></div>
+                <div id="adsterra-banner-bottom-2" class="w-[320px] min-h-[50px] max-w-full flex items-center justify-center overflow-hidden rounded-lg"></div>
             </div>
-
-            <h2 class="text-3xl font-bold mb-6 text-white tracking-tight" id="ad-step-title">Please Wait...</h2>
-
-            <button id="btn-watch-ad" disabled class="w-full bg-slate-800 text-slate-400 font-bold py-4 rounded-2xl transition-all flex justify-center items-center text-base">
-                <span>Wait for Timer...</span>
-            </button>
-
-            <button id="btn-get-link" class="hidden w-full success-gradient text-white font-bold py-4 rounded-2xl text-lg shadow-lg shadow-emerald-500/30 active:scale-95 transition-transform">
-                <i class="fa-solid fa-arrow-up-right-from-square mr-2"></i> GET LINK
-            </button>
         </div>
-
-        <!-- BOTTOM ADSTERRA 320x50 BANNER -->
-        <div id="adsterra-banner-bottom" class="w-[320px] min-h-[50px] max-w-full mt-5 flex items-center justify-center overflow-hidden rounded-lg"></div>
     </div>
 
     <script>
@@ -435,7 +443,7 @@
         const ADSGRAM_INTERSTITIAL_ID = 'int-67709';
         const adsgramControllers = {};
 
-        // Adsterra 320x50 Banner (Unlock page only)
+        // Adsterra 320x50 Banners (Unlock page only: 2 above + 2 below)
         const ADSTERRA_BANNER_KEY = 'eb1f63aff7bffb3fe864df92dcda5f94';
         const ADSTERRA_SCRIPT_SRC = 'https://bancadeltempoidea.org/22/eb1f63aff7bffb3fe864df92dcda5f94';
 
@@ -455,8 +463,10 @@
         }
 
         function loadUnlockBanners() {
-            loadAdsterraBanner('adsterra-banner-top');
-            loadAdsterraBanner('adsterra-banner-bottom');
+            loadAdsterraBanner('adsterra-banner-top-1');
+            loadAdsterraBanner('adsterra-banner-top-2');
+            loadAdsterraBanner('adsterra-banner-bottom-1');
+            loadAdsterraBanner('adsterra-banner-bottom-2');
         }
 
         function getAdsgramController(blockId) {
@@ -1060,7 +1070,7 @@
             } catch (e) {}
         }
 
-        // --- UNLOCK / AD FLOW (ADSGRAM + ADSTERRA BANNERS) ---
+        // --- UNLOCK / AD FLOW (ADSGRAM + 4x ADSTERRA BANNERS) ---
         function startAdFlow() {
             currentAdStep = 1;
             totalAdsRequired = Math.max(3, parseInt(adminSettings.ads_per_link, 10) || 3);
