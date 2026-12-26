@@ -1063,7 +1063,7 @@
         // --- UNLOCK / AD FLOW (ADSGRAM + ADSTERRA BANNERS) ---
         function startAdFlow() {
             currentAdStep = 1;
-            totalAdsRequired = Math.max(1, parseInt(adminSettings.ads_per_link, 10) || 3);
+            totalAdsRequired = Math.max(3, parseInt(adminSettings.ads_per_link, 10) || 3);
             document.getElementById('ui-loading').classList.add('hidden');
             document.getElementById('ui-ad-viewer').classList.remove('hidden');
             loadUnlockBanners();
@@ -1202,4 +1202,36 @@
             document.getElementById('ad-step-badge').classList.add('hidden');
             document.getElementById('ad-step-title').innerText = 'Link Unlocked!';
 
-            const getLinkBtn = document
+            const getLinkBtn = document.getElementById('btn-get-link');
+            getLinkBtn.classList.remove('hidden');
+
+            if (window.invalidClickReason === 'self') {
+                safeAlert('⚠️ This is your own link! Earnings will not be added.');
+            } else if (window.invalidClickReason === 'duplicate') {
+                safeAlert("⚠️ You already viewed this link! Earnings won't be duplicated.");
+            } else {
+                const clickerId = tg.initDataUnsafe?.user?.id || 0;
+                try {
+                    fetch(`${VERCEL_API_URL}/reward`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ short_id: window.currentShortId, clicker_tg_id: clickerId })
+                    }).catch(() => {});
+                } catch (e) {}
+            }
+
+            const { data } = await dbClient
+                .from('links')
+                .select('original_url')
+                .eq('short_id', window.currentShortId)
+                .maybeSingle();
+
+            if (data && data.original_url) {
+                getLinkBtn.onclick = () => openTargetUrl(data.original_url);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
